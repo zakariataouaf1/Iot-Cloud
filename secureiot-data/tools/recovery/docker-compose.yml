@@ -1,0 +1,26 @@
+# Projet Compose de RÉCUPÉRATION (KAN-24), utilisé uniquement par tools/restore-influx.sh.
+# Instance InfluxDB 2.7 vierge avec son propre volume, ses propres secrets et aucun port publié.
+# Le nom du projet est imposé par -p (par défaut secureiot-recovery) : il ne partage rien
+# avec les piles securelocal ou secureiotazure, qui continuent de fonctionner pendant la récupération.
+
+services:
+  influxdb:
+    image: influxdb:2.7
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD_FILE: /run/secrets/influx_admin_password
+      DOCKER_INFLUXDB_INIT_ORG: secureiot
+      DOCKER_INFLUXDB_INIT_BUCKET: recovery-bootstrap   # le bucket iot ne doit venir que de la sauvegarde
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN_FILE: /run/secrets/influx_admin_token
+      INFLUXD_REPORTING_DISABLED: "true"
+    secrets: [influx_admin_password, influx_admin_token]
+    volumes:
+      - influx-data:/var/lib/influxdb2
+
+secrets:
+  influx_admin_password: { file: ./secrets/influx_admin_password }
+  influx_admin_token:    { file: ./secrets/influx_admin_token }
+
+volumes:
+  influx-data: {}
