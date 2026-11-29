@@ -1,1 +1,4 @@
 .venv/
+# KAN-24 : sauvegardes et jetons de récupération, jamais dans Git
+backups/
+tools/recovery/secrets/
