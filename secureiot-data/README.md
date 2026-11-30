@@ -36,6 +36,12 @@ Le compteur inclut tout capteur ayant transmis une température dans les cinq de
 minutes. Pour le volet cloud, présenter séparément les ressources du groupe Azure
 `rg-siot`. La démonstration des capteurs s'exécute actuellement sur Docker local.
 
+## Essai sur la VM belge
+
+Depuis le portable déjà autorisé par la règle SSH /32, vérifier que la session Azure CLI est active, que la clé SSH du serveur figure dans known_hosts et que l’environnement Python local est prêt. Démarrer la VM avec `az vm start -g rg-siot -n vm-siot-1`, puis lancer `./azure-demo.sh` depuis ce dossier. Les ports locaux 18883 et 13001 doivent être libres. Une expiration du délai SSH peut indiquer que l’adresse publique du portable a changé ; utiliser alors `../infra/terraform/check-ssh.sh`.
+
+Le script conserve les volumes sur la VM pour les essais suivants. Après les contrôles et la capture Grafana, fermer le tunnel avec Entrée et désallouer la VM avec `az vm deallocate -g rg-siot -n vm-siot-1`.
+
 ## Sauvegarde et restauration des mesures (KAN-24)
 
 Trois scripts, à lancer depuis ce dossier, permettent de récupérer les mesures même si le
@@ -69,7 +75,7 @@ tools/backup-influx.sh -p securelocal backups/
   --ca secure-local/certs/ca.crt --cert secure-local/certs/s01.crt --key secure-local/certs/s01.key
 
 # 4. Restauration sur un volume neuf, puis relecture
-tools/restore-influx.sh backups/iot-securelocal-AAAAMMJJTHHMMSSZ
+tools/restore-influx.sh backups/iot-securelocal-AAAAMMJJTHHMMSSZ-SUFFIXE
 tools/influx-last.sh -p secureiot-recovery s01     # même capteur, même horodatage, même valeur qu'à l'étape 1
 
 # 5. Nettoyage de la récupération (la production n'est pas touchée)
@@ -82,14 +88,14 @@ de récupération s'arrête à la dernière mesure sauvegardée.
 ### Sur la VM Azure (pile `secureiotazure`)
 
 ```sh
-# Sur la VM, dans le dossier secureiot-data déployé
+# Sur la VM, depuis ~/secureiot-demo
 tools/backup-influx.sh -p secureiotazure ~/backups
 
 # Depuis le poste de l'administrateur : récupérer la sauvegarde hors de la VM
-scp -r azureuser@<IP_VM>:backups/iot-secureiotazure-AAAAMMJJTHHMMSSZ ./backups/
+scp -r azureuser@<IP_VM>:backups/iot-secureiotazure-AAAAMMJJTHHMMSSZ-SUFFIXE ./backups/
 
-# Restaurer (sur la VM ou sur un poste avec Docker), dans un projet de récupération distinct
-tools/restore-influx.sh -p secureiot-recovery backups/iot-secureiotazure-AAAAMMJJTHHMMSSZ
+# Depuis secureiot-data sur le poste, après la copie ci-dessus
+tools/restore-influx.sh -p secureiot-recovery backups/iot-secureiotazure-AAAAMMJJTHHMMSSZ-SUFFIXE
 tools/influx-last.sh -p secureiot-recovery s01
 ```
 

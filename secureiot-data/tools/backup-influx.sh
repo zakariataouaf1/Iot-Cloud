@@ -53,12 +53,15 @@ case $dest_abs in
 esac
 
 name="iot-${project}-$(date -u +%Y%m%dT%H%M%SZ)"
-target="$dest_abs/$name"
-[[ ! -e $target ]] || fail "$target existe déjà ; relancez dans une seconde"
-tmp="/tmp/$name"
-
-cleanup() { docker exec "$cid" rm -rf "$tmp" >/dev/null 2>&1 || true; }
+stage=$(mktemp -d "$dest_abs/.partial-$name.XXXXXXXX")
+target="$dest_abs/$name-${stage##*.}"
+tmp=""
+cleanup() {
+  if [[ -n $tmp ]]; then docker exec "$cid" rm -rf "$tmp" >/dev/null 2>&1 || true; fi
+  rm -rf "$stage"
+}
 trap cleanup EXIT
+tmp=$(docker exec "$cid" mktemp -d /tmp/secureiot-backup.XXXXXXXX)
 
 echo "Sauvegarde du bucket iot de la pile « $project » (conteneur ${cid:0:12})..."
 docker exec "$cid" sh -ec \
@@ -68,8 +71,8 @@ docker exec "$cid" sh -ec \
 docker exec "$cid" sh -c 'ls "$1"/*.manifest >/dev/null 2>&1' sh "$tmp" ||
   fail "la sauvegarde ne contient pas de manifeste ; elle est inutilisable"
 
-docker cp "$cid:$tmp" "$(hostpath "$target")" >/dev/null ||
-  fail "copie de la sauvegarde hors du conteneur impossible vers $target"
+docker cp "$cid:$tmp/." "$(hostpath "$stage")" >/dev/null ||
+  fail "copie de la sauvegarde hors du conteneur impossible vers $stage"
 
 {
   echo "projet=$project"
@@ -77,15 +80,16 @@ docker cp "$cid:$tmp" "$(hostpath "$target")" >/dev/null ||
   echo "bucket=iot"
   echo "date_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "influxdb=$(docker exec "$cid" influxd version 2>/dev/null | head -n 1)"
-} > "$target/backup-info.txt"
+} > "$stage/backup-info.txt"
 
-(cd "$target" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS) ||
+(cd "$stage" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS) ||
   fail "calcul des sommes de contrôle impossible"
-chmod -R go-rwx "$target" 2>/dev/null || true
+chmod -R go-rwx "$stage" 2>/dev/null || true
 
-files=$(find "$target" -type f | wc -l)
-[[ $files -ge 3 ]] || fail "sauvegarde incomplète dans $target"
+files=$(find "$stage" -type f | wc -l)
+[[ $files -ge 3 ]] || fail "sauvegarde incomplète dans $stage"
 
+mv -T "$stage" "$target" || fail "publication de la sauvegarde impossible"
 trap - EXIT
 cleanup
 echo "OK : sauvegarde créée dans $target ($files fichiers, $(du -sh "$target" | cut -f1))"

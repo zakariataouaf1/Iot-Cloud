@@ -37,12 +37,9 @@ compose() { docker compose -p "$project" -f "$(hostpath "$compose_file")" "$@"; 
 # --- 1. Contrôle de la sauvegarde ------------------------------------------------------------
 backup=$(cd "$1" 2>/dev/null && pwd -P) || fail "répertoire de sauvegarde introuvable : $1"
 compgen -G "$backup/*.manifest" >/dev/null || fail "$backup ne contient pas de manifeste InfluxDB"
-if [[ -f $backup/SHA256SUMS ]]; then
-  (cd "$backup" && sha256sum --quiet -c SHA256SUMS) || fail "sommes de contrôle invalides : sauvegarde altérée"
-  echo "Intégrité de la sauvegarde vérifiée (SHA256SUMS)."
-else
-  echo "Attention : pas de SHA256SUMS, intégrité non vérifiée."
-fi
+[[ -s $backup/SHA256SUMS ]] || fail "SHA256SUMS absent ou vide : restauration refusée"
+(cd "$backup" && sha256sum --quiet -c SHA256SUMS) || fail "sommes de contrôle invalides : sauvegarde altérée"
+echo "Intégrité de la sauvegarde vérifiée (SHA256SUMS)."
 source_project=$(sed -n 's/^projet=//p' "$backup/backup-info.txt" 2>/dev/null || true)
 
 # --- 2. Protection de la production ----------------------------------------------------------
@@ -64,13 +61,14 @@ if docker volume inspect "$volume" >/dev/null 2>&1; then
 fi
 
 # --- 3. Instance de récupération neuve ---------------------------------------------------------
-mkdir -p "$secrets_dir"
+mkdir -p -m 700 "$secrets_dir"
+chmod 700 "$secrets_dir"
 for name in influx_admin_password influx_admin_token; do
   if [[ ! -s $secrets_dir/$name ]]; then
     (umask 077; openssl rand -hex 32 | tr -d '\r\n' > "$secrets_dir/$name")
   fi
 done
-chmod 644 "$secrets_dir"/* 2>/dev/null || true   # lus par le conteneur sous un autre UID
+chmod 644 "$secrets_dir/influx_admin_password" "$secrets_dir/influx_admin_token"   # lus par le conteneur sous un autre UID
 
 echo "Démarrage de l'instance de récupération « $project » (volume neuf $volume)..."
 compose up -d influxdb >/dev/null || fail "démarrage du projet de récupération impossible"

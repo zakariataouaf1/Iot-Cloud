@@ -195,7 +195,7 @@
             "uid": "secureiot-influx"
           },
           "refId": "A",
-          "query": "import \"array\"\ndevices = from(bucket: \"iot\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"temperature\" and exists r.device)\n  |> group(columns: [\"device\"])\n  |> last()\n  |> map(fn: (r) => ({_value: 1}))\nunion(tables: [devices, array.from(rows: [{_value: 0}])])\n  |> group()\n  |> sum()\n  |> map(fn: (r) => ({_time: now(), _value: r._value}))"
+          "query": "import \"array\"\n\ntotal = from(bucket: \"iot\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"temperature\")\n  |> keep(columns: [\"device\"])\n  |> group()\n  |> distinct(column: \"device\")\n  |> count(column: \"_value\")\n  |> findRecord(fn: (key) => true, idx: 0)\n\nreturnCount = if exists total._value then total._value else 0\narray.from(rows: [{_time: now(), _value: returnCount}])"
         }
       ]
     }
