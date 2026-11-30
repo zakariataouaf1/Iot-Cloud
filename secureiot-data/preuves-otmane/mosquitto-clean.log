@@ -1,0 +1,399 @@
+1795960050: New client connected from 172.19.0.1:46870 as test-pub-48076 (p4, c1, k30, u's01').
+1795960620: New client connected from 172.19.0.1:33224 as test-pub-45357 (p4, c1, k30, u's01').
+1795960732: New client connected from 172.19.0.1:55566 as test-pub-88245 (p4, c1, k30, u's01').
+Nov 29 15:05:52 DESKTOP-U89BC75 mosquitto: 1795953390: New client connected from 172.19.0.1:57420 as test-pub-47785 (p4, c1, k30, u's01').
+Nov 29 15:05:52 DESKTOP-U89BC75 mosquitto: 1795957821: New client connected from 172.19.0.1:37088 as test-pub-22311 (p4, c1, k30, u's01').
+Nov 29 15:05:52 DESKTOP-U89BC75 mosquitto: 1795959085: New client connected from 172.19.0.1:60854 as test-pub-27439 (p4, c1, k30, u's01').
+Nov 29 15:05:52 DESKTOP-U89BC75 mosquitto: 1795959398: New client connected from 172.19.0.1:52066 as test-pub-31879 (p4, c1, k30, u's01').
+Nov 29 15:05:52 DESKTOP-U89BC75 mosquitto: 1795960050: New client connected from 172.19.0.1:46870 as test-pub-48076 (p4, c1, k30, u's01').
+Nov 29 15:05:52 DESKTOP-U89BC75 mosquitto: 1795960620: New client connected from 172.19.0.1:33224 as test-pub-45357 (p4, c1, k30, u's01').
+Nov 29 15:05:52 DESKTOP-U89BC75 mosquitto: 1795960732: New client connected from 172.19.0.1:55566 as test-pub-88245 (p4, c1, k30, u's01').
+2026-11-29T13:53:31.295168266Z 1795960411: New connection from 172.19.0.5:33158 on port 8883.
+2026-11-29T13:53:31.307891463Z 1795960411: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T13:53:31.307975984Z 1795960411: Client 172.19.0.5 [172.19.0.5:33158] disconnected: Protocol error.
+2026-11-29T13:54:35.799216457Z 1795960475: New connection from 172.19.0.5:60226 on port 8883.
+2026-11-29T13:54:35.816578082Z 1795960475: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T13:54:35.816621791Z 1795960475: Client 172.19.0.5 [172.19.0.5:60226] disconnected: Protocol error.
+2026-11-29T13:55:36.921691252Z 1795960536: New connection from 172.19.0.5:56832 on port 8883.
+2026-11-29T13:55:36.929625213Z 1795960536: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T13:55:36.929657416Z 1795960536: Client 172.19.0.5 [172.19.0.5:56832] disconnected: Protocol error.
+2026-11-29T13:56:38.805065000Z 1795960598: New connection from 172.19.0.5:38484 on port 8883.
+2026-11-29T13:56:38.828015960Z 1795960598: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T13:56:38.828048266Z 1795960598: Client 172.19.0.5 [172.19.0.5:38484] disconnected: Protocol error.
+2026-11-29T13:57:00.859272949Z 1795960620: New connection from 172.19.0.1:33224 on port 8883.
+2026-11-29T13:57:00.906004818Z 1795960620: New client connected from 172.19.0.1:33224 as test-pub-45357 (p4, c1, k30, u's01').
+2026-11-29T13:57:00.906077027Z 1795960620: Client test-pub-45357 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+2026-11-29T13:57:02.030124002Z 1795960622: Client test-pub-45357 [172.19.0.1:33224] disconnected.
+2026-11-29T13:57:41.593855656Z 1795960661: New connection from 172.19.0.5:54998 on port 8883.
+2026-11-29T13:57:41.613111396Z 1795960661: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T13:57:41.613201812Z 1795960661: Client 172.19.0.5 [172.19.0.5:54998] disconnected: Protocol error.
+2026-11-29T13:58:43.147918361Z 1795960723: New connection from 172.19.0.5:40382 on port 8883.
+2026-11-29T13:58:43.159509091Z 1795960723: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T13:58:43.159554999Z 1795960723: Client 172.19.0.5 [172.19.0.5:40382] disconnected: Protocol error.
+2026-11-29T13:58:52.457632229Z 1795960732: New connection from 172.19.0.1:55566 on port 8883.
+2026-11-29T13:58:52.481135703Z 1795960732: New client connected from 172.19.0.1:55566 as test-pub-88245 (p4, c1, k30, u's01').
+2026-11-29T13:58:52.481192615Z 1795960732: Client test-pub-88245 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+2026-11-29T13:58:53.590870663Z 1795960733: Client test-pub-88245 [172.19.0.1:55566] disconnected.
+2026-11-29T13:59:44.009325105Z 1795960784: New connection from 172.19.0.5:52514 on port 8883.
+2026-11-29T13:59:44.016384030Z 1795960784: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T13:59:44.016460344Z 1795960784: Client 172.19.0.5 [172.19.0.5:52514] disconnected: Protocol error.
+2026-11-29T14:00:45.190102324Z 1795960845: New connection from 172.19.0.5:47330 on port 8883.
+2026-11-29T14:00:45.215786220Z 1795960845: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:00:45.216899228Z 1795960845: Client 172.19.0.5 [172.19.0.5:47330] disconnected: Protocol error.
+2026-11-29T14:01:46.250175349Z 1795960906: New connection from 172.19.0.5:54356 on port 8883.
+2026-11-29T14:01:46.261620303Z 1795960906: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:01:46.261679313Z 1795960906: Client 172.19.0.5 [172.19.0.5:54356] disconnected: Protocol error.
+2026-11-29T14:02:47.662826672Z 1795960967: New connection from 172.19.0.5:60866 on port 8883.
+2026-11-29T14:02:47.668610810Z 1795960967: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:02:47.668734832Z 1795960967: Client 172.19.0.5 [172.19.0.5:60866] disconnected: Protocol error.
+2026-11-29T14:03:48.494881285Z 1795961028: New connection from 172.19.0.5:48856 on port 8883.
+2026-11-29T14:03:48.499978826Z 1795961028: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:03:48.500022733Z 1795961028: Client 172.19.0.5 [172.19.0.5:48856] disconnected: Protocol error.
+2026-11-29T14:04:50.531653361Z 1795961090: New connection from 172.19.0.5:39976 on port 8883.
+2026-11-29T14:04:50.539830800Z 1795961090: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:04:50.539871612Z 1795961090: Client 172.19.0.5 [172.19.0.5:39976] disconnected: Protocol error.
+2026-11-29T14:05:51.822525780Z 1795961151: New connection from 172.19.0.5:49958 on port 8883.
+2026-11-29T14:05:51.832784159Z 1795961151: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:05:51.832823865Z 1795961151: Client 172.19.0.5 [172.19.0.5:49958] disconnected: Protocol error.
+2026-11-29T14:06:53.440427998Z 1795961213: New connection from 172.19.0.5:43274 on port 8883.
+2026-11-29T14:06:53.446845786Z 1795961213: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:06:53.446881994Z 1795961213: Client 172.19.0.5 [172.19.0.5:43274] disconnected: Protocol error.
+2026-11-29T14:07:54.696422525Z 1795961274: New connection from 172.19.0.5:51428 on port 8883.
+2026-11-29T14:07:54.705029522Z 1795961274: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:07:54.705064528Z 1795961274: Client 172.19.0.5 [172.19.0.5:51428] disconnected: Protocol error.
+2026-11-29T14:08:56.304521959Z 1795961336: New connection from 172.19.0.5:34390 on port 8883.
+2026-11-29T14:08:56.312115262Z 1795961336: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:08:56.312209577Z 1795961336: Client 172.19.0.5 [172.19.0.5:34390] disconnected: Protocol error.
+2026-11-29T14:09:57.286746845Z 1795961397: New connection from 172.19.0.5:54888 on port 8883.
+2026-11-29T14:09:57.292562580Z 1795961397: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:09:57.292777314Z 1795961397: Client 172.19.0.5 [172.19.0.5:54888] disconnected: Protocol error.
+2026-11-29T14:11:01.871705192Z 1795961461: New connection from 172.19.0.5:37046 on port 8883.
+2026-11-29T14:11:01.923339094Z 1795961461: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:11:01.923377800Z 1795961461: Client 172.19.0.5 [172.19.0.5:37046] disconnected: Protocol error.
+2026-11-29T14:12:06.118284070Z 1795961526: New connection from 172.19.0.5:43072 on port 8883.
+2026-11-29T14:12:06.139311555Z 1795961526: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:12:06.139334758Z 1795961526: Client 172.19.0.5 [172.19.0.5:43072] disconnected: Protocol error.
+2026-11-29T14:13:07.175100472Z 1795961587: New connection from 172.19.0.5:48836 on port 8883.
+2026-11-29T14:13:07.182262573Z 1795961587: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:13:07.182356928Z 1795961587: Client 172.19.0.5 [172.19.0.5:48836] disconnected: Protocol error.
+2026-11-29T14:14:10.044652650Z 1795961650: New connection from 172.19.0.5:57220 on port 8883.
+2026-11-29T14:14:10.050744770Z 1795961650: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:14:10.050810993Z 1795961650: Client 172.19.0.5 [172.19.0.5:57220] disconnected: Protocol error.
+2026-11-29T14:15:16.180604527Z 1795961716: New connection from 172.19.0.5:44136 on port 8883.
+2026-11-29T14:15:16.208679008Z 1795961716: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:15:16.208819047Z 1795961716: Client 172.19.0.5 [172.19.0.5:44136] disconnected: Protocol error.
+2026-11-29T14:16:17.966318031Z 1795961777: New connection from 172.19.0.5:38484 on port 8883.
+2026-11-29T14:16:17.976471653Z 1795961777: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:16:17.976524668Z 1795961777: Client 172.19.0.5 [172.19.0.5:38484] disconnected: Protocol error.
+2026-11-29T14:17:18.929139167Z 1795961838: New connection from 172.19.0.5:43642 on port 8883.
+2026-11-29T14:17:18.934179495Z 1795961838: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:17:18.934439068Z 1795961838: Client 172.19.0.5 [172.19.0.5:43642] disconnected: Protocol error.
+2026-11-29T14:18:20.934848393Z 1795961900: New connection from 172.19.0.5:42770 on port 8883.
+2026-11-29T14:18:20.942368311Z 1795961900: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:18:20.942610873Z 1795961900: Client 172.19.0.5 [172.19.0.5:42770] disconnected: Protocol error.
+2026-11-29T14:19:25.563556017Z 1795961965: New connection from 172.19.0.5:45586 on port 8883.
+2026-11-29T14:19:25.577984867Z 1795961965: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:19:25.578028879Z 1795961965: Client 172.19.0.5 [172.19.0.5:45586] disconnected: Protocol error.
+2026-11-29T14:20:27.772725507Z 1795962027: New connection from 172.19.0.5:37920 on port 8883.
+2026-11-29T14:20:27.779657020Z 1795962027: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:20:27.779696131Z 1795962027: Client 172.19.0.5 [172.19.0.5:37920] disconnected: Protocol error.
+2026-11-29T14:21:31.625900859Z 1795962091: New connection from 172.19.0.5:41042 on port 8883.
+2026-11-29T14:21:31.751934015Z 1795962091: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:21:31.753382474Z 1795962091: Client 172.19.0.5 [172.19.0.5:41042] disconnected: Protocol error.
+2026-11-29T14:22:33.376623829Z 1795962153: New connection from 172.19.0.5:59032 on port 8883.
+2026-11-29T14:22:33.384022947Z 1795962153: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:22:33.384043751Z 1795962153: Client 172.19.0.5 [172.19.0.5:59032] disconnected: Protocol error.
+2026-11-29T14:23:35.453682459Z 1795962215: New connection from 172.19.0.5:55414 on port 8883.
+2026-11-29T14:23:35.469222103Z 1795962215: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:23:35.469282312Z 1795962215: Client 172.19.0.5 [172.19.0.5:55414] disconnected: Protocol error.
+2026-11-29T14:24:36.268519956Z 1795962276: New connection from 172.19.0.5:39388 on port 8883.
+2026-11-29T14:24:36.272186584Z 1795962276: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:24:36.272227891Z 1795962276: Client 172.19.0.5 [172.19.0.5:39388] disconnected: Protocol error.
+2026-11-29T14:25:37.002364067Z 1795962336: New connection from 172.19.0.5:54072 on port 8883.
+2026-11-29T14:25:37.023259033Z 1795962337: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:25:37.023288137Z 1795962337: Client 172.19.0.5 [172.19.0.5:54072] disconnected: Protocol error.
+2026-11-29T14:26:38.189564968Z 1795962398: New connection from 172.19.0.5:46310 on port 8883.
+2026-11-29T14:26:38.194112045Z 1795962398: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:26:38.194343380Z 1795962398: Client 172.19.0.5 [172.19.0.5:46310] disconnected: Protocol error.
+2026-11-29T14:27:39.505606841Z 1795962459: New connection from 172.19.0.5:47900 on port 8883.
+2026-11-29T14:27:39.511127765Z 1795962459: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:27:39.511199776Z 1795962459: Client 172.19.0.5 [172.19.0.5:47900] disconnected: Protocol error.
+2026-11-29T14:28:41.337061995Z 1795962521: New connection from 172.19.0.5:56330 on port 8883.
+2026-11-29T14:28:41.337091699Z 1795962521: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:28:41.337098801Z 1795962521: Client 172.19.0.5 [172.19.0.5:56330] disconnected: Protocol error.
+2026-11-29T14:28:43.010175957Z 1795962523: New connection from 172.19.0.1:49674 on port 8883.
+2026-11-29T14:28:43.058535663Z 1795962523: New client connected from 172.19.0.1:49674 as test-pub-90871 (p4, c1, k30, u's01').
+2026-11-29T14:28:43.058626778Z 1795962523: Client test-pub-90871 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+2026-11-29T14:28:44.168479000Z 1795962524: Client test-pub-90871 [172.19.0.1:49674] disconnected.
+2026-11-29T14:29:42.083779358Z 1795962582: New connection from 172.19.0.5:33718 on port 8883.
+2026-11-29T14:29:42.088495840Z 1795962582: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:29:42.088546849Z 1795962582: Client 172.19.0.5 [172.19.0.5:33718] disconnected: Protocol error.
+2026-11-29T14:30:42.701126152Z 1795962642: New connection from 172.19.0.5:37164 on port 8883.
+2026-11-29T14:30:42.705996135Z 1795962642: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:30:42.706025340Z 1795962642: Client 172.19.0.5 [172.19.0.5:37164] disconnected: Protocol error.
+2026-11-29T14:31:46.330343930Z 1795962706: New connection from 172.19.0.5:53192 on port 8883.
+2026-11-29T14:31:46.338506037Z 1795962706: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:31:46.338550644Z 1795962706: Client 172.19.0.5 [172.19.0.5:53192] disconnected: Protocol error.
+2026-11-29T14:32:48.236146074Z 1795962768: New connection from 172.19.0.5:57260 on port 8883.
+2026-11-29T14:32:48.247015965Z 1795962768: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:32:48.247163388Z 1795962768: Client 172.19.0.5 [172.19.0.5:57260] disconnected: Protocol error.
+2026-11-29T14:33:50.431588580Z 1795962830: New connection from 172.19.0.5:43134 on port 8883.
+2026-11-29T14:33:50.440199871Z 1795962830: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:33:50.440292086Z 1795962830: Client 172.19.0.5 [172.19.0.5:43134] disconnected: Protocol error.
+2026-11-29T14:34:51.952243068Z 1795962891: New connection from 172.19.0.5:55602 on port 8883.
+2026-11-29T14:34:51.957260866Z 1795962891: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:34:51.957317655Z 1795962891: Client 172.19.0.5 [172.19.0.5:55602] disconnected: Protocol error.
+2026-11-29T14:35:55.663822368Z 1795962955: New connection from 172.19.0.5:39172 on port 8883.
+2026-11-29T14:35:55.679860896Z 1795962955: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:35:55.679889401Z 1795962955: Client 172.19.0.5 [172.19.0.5:39172] disconnected: Protocol error.
+2026-11-29T14:36:57.199174845Z 1795963017: New connection from 172.19.0.5:51810 on port 8883.
+2026-11-29T14:36:57.206089199Z 1795963017: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:36:57.206202518Z 1795963017: Client 172.19.0.5 [172.19.0.5:51810] disconnected: Protocol error.
+2026-11-29T14:37:59.892603482Z 1795963079: New connection from 172.19.0.5:37088 on port 8883.
+2026-11-29T14:37:59.930679636Z 1795963079: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:37:59.930717543Z 1795963079: Client 172.19.0.5 [172.19.0.5:37088] disconnected: Protocol error.
+2026-11-29T14:39:02.317781526Z 1795963142: New connection from 172.19.0.5:46394 on port 8883.
+2026-11-29T14:39:02.335501469Z 1795963142: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:39:02.335539076Z 1795963142: Client 172.19.0.5 [172.19.0.5:46394] disconnected: Protocol error.
+2026-11-29T14:40:07.295000174Z 1795963207: New connection from 172.19.0.5:41776 on port 8883.
+2026-11-29T14:40:07.308765953Z 1795963207: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:40:07.309299691Z 1795963207: Client 172.19.0.5 [172.19.0.5:41776] disconnected: Protocol error.
+2026-11-29T14:41:09.253494199Z 1795963269: New connection from 172.19.0.5:48950 on port 8883.
+2026-11-29T14:41:09.264252226Z 1795963269: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:41:09.264285736Z 1795963269: Client 172.19.0.5 [172.19.0.5:48950] disconnected: Protocol error.
+2026-11-29T14:42:10.684290317Z 1795963330: New connection from 172.19.0.5:58094 on port 8883.
+2026-11-29T14:42:10.689336930Z 1795963330: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:42:10.689433648Z 1795963330: Client 172.19.0.5 [172.19.0.5:58094] disconnected: Protocol error.
+2026-11-29T14:42:56.832394066Z 1795963376: New connection from 172.19.0.1:34792 on port 8883.
+2026-11-29T14:42:56.955154730Z 1795963376: New client connected from 172.19.0.1:34792 as test-pub-76185 (p4, c1, k30, u's01').
+2026-11-29T14:42:56.955196640Z 1795963376: Client test-pub-76185 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+2026-11-29T14:42:58.068907169Z 1795963378: Client test-pub-76185 [172.19.0.1:34792] disconnected.
+2026-11-29T14:43:11.851626693Z 1795963391: New connection from 172.19.0.5:33668 on port 8883.
+2026-11-29T14:43:11.866583495Z 1795963391: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:43:11.866677211Z 1795963391: Client 172.19.0.5 [172.19.0.5:33668] disconnected: Protocol error.
+2026-11-29T14:44:12.879301034Z 1795963452: New connection from 172.19.0.5:54552 on port 8883.
+2026-11-29T14:44:12.886452638Z 1795963452: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:44:12.886502249Z 1795963452: Client 172.19.0.5 [172.19.0.5:54552] disconnected: Protocol error.
+2026-11-29T14:45:13.900573402Z 1795963513: New connection from 172.19.0.5:53836 on port 8883.
+2026-11-29T14:45:13.906599622Z 1795963513: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:45:13.906640827Z 1795963513: Client 172.19.0.5 [172.19.0.5:53836] disconnected: Protocol error.
+2026-11-29T14:46:15.521779889Z 1795963575: New connection from 172.19.0.5:33130 on port 8883.
+2026-11-29T14:46:15.532098390Z 1795963575: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:46:15.532143400Z 1795963575: Client 172.19.0.5 [172.19.0.5:33130] disconnected: Protocol error.
+2026-11-29T14:47:16.182838755Z 1795963636: New connection from 172.19.0.5:35270 on port 8883.
+2026-11-29T14:47:16.188012511Z 1795963636: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:47:16.188090728Z 1795963636: Client 172.19.0.5 [172.19.0.5:35270] disconnected: Protocol error.
+2026-11-29T14:48:16.930391307Z 1795963696: New connection from 172.19.0.5:50510 on port 8883.
+2026-11-29T14:48:16.936465425Z 1795963696: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:48:16.936499632Z 1795963696: Client 172.19.0.5 [172.19.0.5:50510] disconnected: Protocol error.
+2026-11-29T14:48:31.718563036Z 1795963711: New connection from ::1:52664 on port 8883.
+2026-11-29T14:48:31.796532797Z 1795963711: OpenSSL Error while trying to get the error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca
+2026-11-29T14:48:31.796620108Z 1795963711: Client ::1 [::1:52664] disconnected: Protocol error.
+2026-11-29T14:48:57.651054585Z 1795963737: New connection from ::1:35704 on port 8883.
+2026-11-29T14:48:57.688762706Z 1795963737: OpenSSL Error while trying to get the error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca
+2026-11-29T14:48:57.688793213Z 1795963737: Client ::1 [::1:35704] disconnected: Protocol error.
+2026-11-29T14:49:18.038193809Z 1795963758: New connection from 172.19.0.5:57726 on port 8883.
+2026-11-29T14:49:18.055358295Z 1795963758: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:49:18.055398805Z 1795963758: Client 172.19.0.5 [172.19.0.5:57726] disconnected: Protocol error.
+2026-11-29T14:49:19.057295217Z 1795963759: New connection from ::1:43962 on port 8883.
+2026-11-29T14:49:19.104206056Z 1795963759: OpenSSL Error while trying to get the error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca
+2026-11-29T14:49:19.104264070Z 1795963759: Client ::1 [::1:43962] disconnected: Protocol error.
+2026-11-29T14:50:19.047899105Z 1795963819: New connection from 172.19.0.5:58372 on port 8883.
+2026-11-29T14:50:19.052385325Z 1795963819: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:50:19.052949741Z 1795963819: Client 172.19.0.5 [172.19.0.5:58372] disconnected: Protocol error.
+2026-11-29T14:51:20.486167477Z 1795963880: New connection from 172.19.0.5:52982 on port 8883.
+2026-11-29T14:51:20.495893401Z 1795963880: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:51:20.496312893Z 1795963880: Client 172.19.0.5 [172.19.0.5:52982] disconnected: Protocol error.
+2026-11-29T14:52:21.314096817Z 1795963941: New connection from 172.19.0.5:34764 on port 8883.
+2026-11-29T14:52:21.316274856Z 1795963941: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:52:21.316360673Z 1795963941: Client 172.19.0.5 [172.19.0.5:34764] disconnected: Protocol error.
+2026-11-29T14:53:23.776560371Z 1795964003: New connection from 172.19.0.5:40096 on port 8883.
+2026-11-29T14:53:23.787786150Z 1795964003: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:53:23.787824558Z 1795964003: Client 172.19.0.5 [172.19.0.5:40096] disconnected: Protocol error.
+2026-11-29T14:54:24.875319497Z 1795964064: New connection from 172.19.0.5:38302 on port 8883.
+2026-11-29T14:54:24.884645964Z 1795964064: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:54:24.886751486Z 1795964064: Client 172.19.0.5 [172.19.0.5:38302] disconnected: Protocol error.
+2026-11-29T14:55:26.157627976Z 1795964126: New connection from 172.19.0.5:36796 on port 8883.
+2026-11-29T14:55:26.166485023Z 1795964126: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:55:26.166557837Z 1795964126: Client 172.19.0.5 [172.19.0.5:36796] disconnected: Protocol error.
+2026-11-29T14:56:27.034122335Z 1795964187: New connection from 172.19.0.5:48944 on port 8883.
+2026-11-29T14:56:27.044625293Z 1795964187: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:56:27.044662801Z 1795964187: Client 172.19.0.5 [172.19.0.5:48944] disconnected: Protocol error.
+2026-11-29T14:57:27.848155761Z 1795964247: New connection from 172.19.0.5:51990 on port 8883.
+2026-11-29T14:57:27.853543258Z 1795964247: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:57:27.853586565Z 1795964247: Client 172.19.0.5 [172.19.0.5:51990] disconnected: Protocol error.
+2026-11-29T14:58:28.507102569Z 1795964308: New connection from 172.19.0.5:43586 on port 8883.
+2026-11-29T14:58:28.513206925Z 1795964308: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:58:28.513247832Z 1795964308: Client 172.19.0.5 [172.19.0.5:43586] disconnected: Protocol error.
+2026-11-29T14:59:29.332216382Z 1795964369: New connection from 172.19.0.5:36434 on port 8883.
+2026-11-29T14:59:29.338376805Z 1795964369: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T14:59:29.338406509Z 1795964369: Client 172.19.0.5 [172.19.0.5:36434] disconnected: Protocol error.
+2026-11-29T15:00:30.061351243Z 1795964430: New connection from 172.19.0.5:43892 on port 8883.
+2026-11-29T15:00:30.066634678Z 1795964430: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:00:30.066712390Z 1795964430: Client 172.19.0.5 [172.19.0.5:43892] disconnected: Protocol error.
+2026-11-29T15:01:30.989310306Z 1795964490: New connection from 172.19.0.5:54832 on port 8883.
+2026-11-29T15:01:30.998657298Z 1795964490: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:01:30.998710906Z 1795964490: Client 172.19.0.5 [172.19.0.5:54832] disconnected: Protocol error.
+2026-11-29T15:02:31.768691023Z 1795964551: New connection from 172.19.0.5:47176 on port 8883.
+2026-11-29T15:02:31.773164007Z 1795964551: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:02:31.773251018Z 1795964551: Client 172.19.0.5 [172.19.0.5:47176] disconnected: Protocol error.
+2026-11-29T15:03:32.478920564Z 1795964612: New connection from 172.19.0.5:55612 on port 8883.
+2026-11-29T15:03:32.489923161Z 1795964612: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:03:32.489974968Z 1795964612: Client 172.19.0.5 [172.19.0.5:55612] disconnected: Protocol error.
+2026-11-29T15:04:33.278228892Z 1795964673: New connection from 172.19.0.5:33034 on port 8883.
+2026-11-29T15:04:33.283704431Z 1795964673: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:04:33.283800244Z 1795964673: Client 172.19.0.5 [172.19.0.5:33034] disconnected: Protocol error.
+2026-11-29T15:05:34.180443233Z 1795964734: New connection from 172.19.0.5:44694 on port 8883.
+2026-11-29T15:05:34.191027139Z 1795964734: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:05:34.191060544Z 1795964734: Client 172.19.0.5 [172.19.0.5:44694] disconnected: Protocol error.
+2026-11-29T15:06:39.302092744Z 1795964799: New connection from 172.19.0.5:48436 on port 8883.
+2026-11-29T15:06:39.320114730Z 1795964799: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:06:39.320263448Z 1795964799: Client 172.19.0.5 [172.19.0.5:48436] disconnected: Protocol error.
+2026-11-29T15:07:42.696816422Z 1795964862: New connection from 172.19.0.5:43472 on port 8883.
+2026-11-29T15:07:42.702109324Z 1795964862: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:07:42.702264744Z 1795964862: Client 172.19.0.5 [172.19.0.5:43472] disconnected: Protocol error.
+2026-11-29T15:08:43.751934343Z 1795964923: New connection from 172.19.0.5:46290 on port 8883.
+2026-11-29T15:08:43.760145305Z 1795964923: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:08:43.760224816Z 1795964923: Client 172.19.0.5 [172.19.0.5:46290] disconnected: Protocol error.
+2026-11-29T15:09:44.499353471Z 1795964984: New connection from 172.19.0.5:36778 on port 8883.
+2026-11-29T15:09:44.503971979Z 1795964984: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:09:44.504037988Z 1795964984: Client 172.19.0.5 [172.19.0.5:36778] disconnected: Protocol error.
+2026-11-29T15:10:45.180262804Z 1795965045: New connection from 172.19.0.5:38350 on port 8883.
+2026-11-29T15:10:45.186918325Z 1795965045: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:10:45.186942428Z 1795965045: Client 172.19.0.5 [172.19.0.5:38350] disconnected: Protocol error.
+2026-11-29T15:11:46.247626700Z 1795965106: New connection from 172.19.0.5:40364 on port 8883.
+2026-11-29T15:11:46.253290658Z 1795965106: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:11:46.253327162Z 1795965106: Client 172.19.0.5 [172.19.0.5:40364] disconnected: Protocol error.
+2026-11-29T15:12:46.950508357Z 1795965166: New connection from 172.19.0.5:33372 on port 8883.
+2026-11-29T15:12:46.959386130Z 1795965166: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:12:46.959426435Z 1795965166: Client 172.19.0.5 [172.19.0.5:33372] disconnected: Protocol error.
+2026-11-29T15:13:48.164157220Z 1795965228: New connection from 172.19.0.5:60066 on port 8883.
+2026-11-29T15:13:48.170706585Z 1795965228: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:13:48.170788097Z 1795965228: Client 172.19.0.5 [172.19.0.5:60066] disconnected: Protocol error.
+2026-11-29T15:14:49.067842135Z 1795965289: New connection from 172.19.0.5:53634 on port 8883.
+2026-11-29T15:14:49.072851059Z 1795965289: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:14:49.072888164Z 1795965289: Client 172.19.0.5 [172.19.0.5:53634] disconnected: Protocol error.
+2026-11-29T15:15:49.812689725Z 1795965349: New connection from 172.19.0.5:46314 on port 8883.
+2026-11-29T15:15:49.818882323Z 1795965349: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:15:49.818936230Z 1795965349: Client 172.19.0.5 [172.19.0.5:46314] disconnected: Protocol error.
+2026-11-29T15:16:50.620628129Z 1795965410: New connection from 172.19.0.5:47766 on port 8883.
+2026-11-29T15:16:50.633774155Z 1795965410: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:16:50.633832262Z 1795965410: Client 172.19.0.5 [172.19.0.5:47766] disconnected: Protocol error.
+2026-11-29T15:17:51.418768762Z 1795965471: New connection from 172.19.0.5:43880 on port 8883.
+2026-11-29T15:17:51.423724533Z 1795965471: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:17:51.424071480Z 1795965471: Client 172.19.0.5 [172.19.0.5:43880] disconnected: Protocol error.
+2026-11-29T15:18:52.332525160Z 1795965532: New connection from 172.19.0.5:40144 on port 8883.
+2026-11-29T15:18:52.340000105Z 1795965532: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:18:52.340021507Z 1795965532: Client 172.19.0.5 [172.19.0.5:40144] disconnected: Protocol error.
+2026-11-29T15:19:53.243638589Z 1795965593: New connection from 172.19.0.5:60868 on port 8883.
+2026-11-29T15:19:53.249046921Z 1795965593: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:19:53.249133231Z 1795965593: Client 172.19.0.5 [172.19.0.5:60868] disconnected: Protocol error.
+2026-11-29T15:20:54.381964366Z 1795965654: New connection from 172.19.0.5:40848 on port 8883.
+2026-11-29T15:20:54.390961586Z 1795965654: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:20:54.390980388Z 1795965654: Client 172.19.0.5 [172.19.0.5:40848] disconnected: Protocol error.
+2026-11-29T15:21:55.290900472Z 1795965715: New connection from 172.19.0.5:54270 on port 8883.
+2026-11-29T15:21:55.296488659Z 1795965715: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:21:55.297220462Z 1795965715: Client 172.19.0.5 [172.19.0.5:54270] disconnected: Protocol error.
+2026-11-29T15:22:55.993472108Z 1795965775: New connection from 172.19.0.5:54986 on port 8883.
+2026-11-29T15:22:56.000357785Z 1795965775: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:22:56.000377187Z 1795965775: Client 172.19.0.5 [172.19.0.5:54986] disconnected: Protocol error.
+2026-11-29T15:23:56.892748283Z 1795965836: New connection from 172.19.0.5:50986 on port 8883.
+2026-11-29T15:23:56.897823993Z 1795965836: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:23:56.897877299Z 1795965836: Client 172.19.0.5 [172.19.0.5:50986] disconnected: Protocol error.
+2026-11-29T15:24:57.503824051Z 1795965897: New connection from 172.19.0.5:45266 on port 8883.
+2026-11-29T15:24:57.509868724Z 1795965897: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:24:57.509908328Z 1795965897: Client 172.19.0.5 [172.19.0.5:45266] disconnected: Protocol error.
+2026-11-29T15:25:58.297302194Z 1795965958: New connection from 172.19.0.5:46988 on port 8883.
+2026-11-29T15:25:58.303924130Z 1795965958: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:25:58.303976436Z 1795965958: Client 172.19.0.5 [172.19.0.5:46988] disconnected: Protocol error.
+2026-11-29T15:26:58.952614409Z 1795966018: New connection from 172.19.0.5:55490 on port 8883.
+2026-11-29T15:26:58.957689861Z 1795966018: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:26:58.957837477Z 1795966018: Client 172.19.0.5 [172.19.0.5:55490] disconnected: Protocol error.
+2026-11-29T15:27:59.588106998Z 1795966079: New connection from 172.19.0.5:36584 on port 8883.
+2026-11-29T15:27:59.593632623Z 1795966079: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:27:59.593686529Z 1795966079: Client 172.19.0.5 [172.19.0.5:36584] disconnected: Protocol error.
+2026-11-29T15:29:00.343818580Z 1795966140: New connection from 172.19.0.5:42476 on port 8883.
+2026-11-29T15:29:00.349277968Z 1795966140: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:29:00.349310172Z 1795966140: Client 172.19.0.5 [172.19.0.5:42476] disconnected: Protocol error.
+2026-11-29T15:30:01.631747197Z 1795966201: New connection from 172.19.0.5:32856 on port 8883.
+2026-11-29T15:30:01.637730146Z 1795966201: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:30:01.637769650Z 1795966201: Client 172.19.0.5 [172.19.0.5:32856] disconnected: Protocol error.
+2026-11-29T15:31:02.404961503Z 1795966262: New connection from 172.19.0.5:47628 on port 8883.
+2026-11-29T15:31:02.421695778Z 1795966262: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:31:02.421778687Z 1795966262: Client 172.19.0.5 [172.19.0.5:47628] disconnected: Protocol error.
+2026-11-29T15:32:03.212272302Z 1795966323: New connection from 172.19.0.5:37690 on port 8883.
+2026-11-29T15:32:03.221148956Z 1795966323: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:32:03.221230665Z 1795966323: Client 172.19.0.5 [172.19.0.5:37690] disconnected: Protocol error.
+2026-11-29T15:33:03.978220572Z 1795966383: New connection from 172.19.0.5:33510 on port 8883.
+2026-11-29T15:33:03.986724356Z 1795966383: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:33:03.986765660Z 1795966383: Client 172.19.0.5 [172.19.0.5:33510] disconnected: Protocol error.
+2026-11-29T15:34:05.176428761Z 1795966445: New connection from 172.19.0.5:56420 on port 8883.
+2026-11-29T15:34:05.187967489Z 1795966445: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:34:05.188006893Z 1795966445: Client 172.19.0.5 [172.19.0.5:56420] disconnected: Protocol error.
+2026-11-29T15:35:06.025477555Z 1795966506: New connection from 172.19.0.5:49358 on port 8883.
+2026-11-29T15:35:06.029576588Z 1795966506: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:35:06.029885821Z 1795966506: Client 172.19.0.5 [172.19.0.5:49358] disconnected: Protocol error.
+2026-11-29T15:36:06.914405859Z 1795966566: New connection from 172.19.0.5:35620 on port 8883.
+2026-11-29T15:36:06.922773241Z 1795966566: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:36:06.925017377Z 1795966566: Client 172.19.0.5 [172.19.0.5:35620] disconnected: Protocol error.
+2026-11-29T15:37:07.734944736Z 1795966627: New connection from 172.19.0.5:60544 on port 8883.
+2026-11-29T15:37:07.740892366Z 1795966627: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:37:07.740983376Z 1795966627: Client 172.19.0.5 [172.19.0.5:60544] disconnected: Protocol error.
+2026-11-29T15:38:08.639342565Z 1795966688: New connection from 172.19.0.5:35030 on port 8883.
+2026-11-29T15:38:08.647629562Z 1795966688: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T15:38:08.647673466Z 1795966688: Client 172.19.0.5 [172.19.0.5:35030] disconnected: Protocol error.
+2026-11-29T16:25:06.356479521Z 1795969506: New connection from 172.19.0.5:56284 on port 8883.
+2026-11-29T16:25:06.372186343Z 1795969506: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:25:06.372262338Z 1795969506: Client 172.19.0.5 [172.19.0.5:56284] disconnected: Protocol error.
+2026-11-29T16:26:07.469057144Z 1795969567: New connection from 172.19.0.5:56190 on port 8883.
+2026-11-29T16:26:07.477475272Z 1795969567: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:26:07.477525882Z 1795969567: Client 172.19.0.5 [172.19.0.5:56190] disconnected: Protocol error.
+2026-11-29T16:27:08.267853451Z 1795969628: New connection from 172.19.0.5:43046 on port 8883.
+2026-11-29T16:27:08.278001516Z 1795969628: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:27:08.278084934Z 1795969628: Client 172.19.0.5 [172.19.0.5:43046] disconnected: Protocol error.
+2026-11-29T16:28:08.992192113Z 1795969688: New connection from 172.19.0.5:36156 on port 8883.
+2026-11-29T16:28:09.007909110Z 1795969689: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:28:09.007940917Z 1795969689: Client 172.19.0.5 [172.19.0.5:36156] disconnected: Protocol error.
+2026-11-29T16:29:10.066095163Z 1795969750: New connection from 172.19.0.5:39194 on port 8883.
+2026-11-29T16:29:10.072141144Z 1795969750: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:29:10.072250762Z 1795969750: Client 172.19.0.5 [172.19.0.5:39194] disconnected: Protocol error.
+2026-11-29T16:30:11.022950397Z 1795969811: New connection from 172.19.0.5:57280 on port 8883.
+2026-11-29T16:30:11.035603635Z 1795969811: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:30:11.035643944Z 1795969811: Client 172.19.0.5 [172.19.0.5:57280] disconnected: Protocol error.
+2026-11-29T16:31:11.816236729Z 1795969871: New connection from 172.19.0.5:50528 on port 8883.
+2026-11-29T16:31:11.820665510Z 1795969871: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:31:11.820705219Z 1795969871: Client 172.19.0.5 [172.19.0.5:50528] disconnected: Protocol error.
+2026-11-29T16:32:12.425009153Z 1795969932: New connection from 172.19.0.5:41260 on port 8883.
+2026-11-29T16:32:12.433323240Z 1795969932: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:32:12.433375551Z 1795969932: Client 172.19.0.5 [172.19.0.5:41260] disconnected: Protocol error.
+2026-11-29T16:33:13.361772564Z 1795969993: New connection from 172.19.0.5:60676 on port 8883.
+2026-11-29T16:33:13.366176524Z 1795969993: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:33:13.366219624Z 1795969993: Client 172.19.0.5 [172.19.0.5:60676] disconnected: Protocol error.
+2026-11-29T16:34:14.743438088Z 1795970054: New connection from 172.19.0.5:51994 on port 8883.
+2026-11-29T16:34:14.747932253Z 1795970054: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:34:14.747978763Z 1795970054: Client 172.19.0.5 [172.19.0.5:51994] disconnected: Protocol error.
+2026-11-29T16:35:15.757586272Z 1795970115: New connection from 172.19.0.5:60328 on port 8883.
+2026-11-29T16:35:15.765755186Z 1795970115: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:35:15.765791393Z 1795970115: Client 172.19.0.5 [172.19.0.5:60328] disconnected: Protocol error.
+2026-11-29T16:36:16.896048122Z 1795970176: New connection from 172.19.0.5:38580 on port 8883.
+2026-11-29T16:36:16.900528822Z 1795970176: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:36:16.900590340Z 1795970176: Client 172.19.0.5 [172.19.0.5:38580] disconnected: Protocol error.
+2026-11-29T16:37:17.538635899Z 1795970237: New connection from 172.19.0.5:47104 on port 8883.
+2026-11-29T16:37:17.543667846Z 1795970237: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:37:17.543847180Z 1795970237: Client 172.19.0.5 [172.19.0.5:47104] disconnected: Protocol error.
+2026-11-29T16:38:18.362202953Z 1795970298: New connection from 172.19.0.5:50224 on port 8883.
+2026-11-29T16:38:18.368856436Z 1795970298: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:38:18.368883342Z 1795970298: Client 172.19.0.5 [172.19.0.5:50224] disconnected: Protocol error.
+2026-11-29T16:39:22.270945452Z 1795970362: New connection from 172.19.0.5:59096 on port 8883.
+2026-11-29T16:39:22.270981759Z 1795970362: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:39:22.270989660Z 1795970362: Client 172.19.0.5 [172.19.0.5:59096] disconnected: Protocol error.
+2026-11-29T16:40:28.150093694Z 1795970428: New connection from 172.19.0.5:40448 on port 8883.
+2026-11-29T16:40:28.192777720Z 1795970428: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:40:28.192873638Z 1795970428: Client 172.19.0.5 [172.19.0.5:40448] disconnected: Protocol error.
+2026-11-29T16:41:32.100823165Z 1795970492: New connection from 172.19.0.5:54600 on port 8883.
+2026-11-29T16:41:32.248703354Z 1795970492: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:41:32.248738861Z 1795970492: Client 172.19.0.5 [172.19.0.5:54600] disconnected: Protocol error.
+2026-11-29T16:42:36.700409469Z 1795970556: New connection from 172.19.0.5:50686 on port 8883.
+2026-11-29T16:42:36.716050027Z 1795970556: OpenSSL Error while trying to get the error[0]: error:0A000412:SSL routines::ssl/tls alert bad certificate
+2026-11-29T16:42:36.716135432Z 1795970556: Client 172.19.0.5 [172.19.0.5:50686] disconnected: Protocol error.
+
