@@ -1,0 +1,9 @@
+[Unit]
+Description=SecureIoT Certificate Revocation List Renewal
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/secureiot/secureiot-data
+ExecStart=/bin/sh /opt/secureiot/secureiot-data/secure-local/renew-crl.sh

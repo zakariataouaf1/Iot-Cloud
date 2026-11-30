@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly SecureIoT CRL Renewal
+
+[Timer]
+OnCalendar=weekly
+Persistent=true
+Unit=secureiot-crl.service
+
+[Install]
+WantedBy=timers.target

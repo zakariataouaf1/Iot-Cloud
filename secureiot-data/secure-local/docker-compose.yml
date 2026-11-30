@@ -18,6 +18,7 @@ services:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - ./mosquitto/acl:/mosquitto/config/acl:ro
       - ./certs/ca.crt:/mosquitto/certs/ca.crt:ro
+      - ./certs/ca.crl:/mosquitto/certs/ca.crl:ro
       - ./certs/mosquitto.crt:/mosquitto/certs/mosquitto.crt:ro
       - ./certs/mosquitto.key:/mosquitto/certs/mosquitto.key:ro
 
