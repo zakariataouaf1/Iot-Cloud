@@ -123,9 +123,9 @@ helm upgrade --install cert-manager jetstack/cert-manager -n cert-manager --crea
 
 # 4. Images, then the platform (idempotent)
 az acr login -n acrsecureiotupf
-docker build -t acrsecureiotupf.azurecr.io/sensor:1.4 apps/sensor && docker push acrsecureiotupf.azurecr.io/sensor:1.4
-docker build -f apps/control-center/Dockerfile -t acrsecureiotupf.azurecr.io/control-center:1.4 . && docker push acrsecureiotupf.azurecr.io/control-center:1.4
-scripts/deploy.sh 1.4
+docker build -t acrsecureiotupf.azurecr.io/sensor:1.5 apps/sensor && docker push acrsecureiotupf.azurecr.io/sensor:1.5
+docker build -f apps/control-center/Dockerfile -t acrsecureiotupf.azurecr.io/control-center:1.5 . && docker push acrsecureiotupf.azurecr.io/control-center:1.5
+scripts/deploy.sh 1.5
 ```
 
 `scripts/wazuh-tunnel.sh` opens the Wazuh dashboard at https://localhost:8443. If SSH times out, your public IP has changed: run `infra/terraform/update-ssh-ip.sh` first.

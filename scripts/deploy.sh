@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
-TAG=${1:-1.4}
+TAG=${1:-1.5}
 ACR=${ACR:-acrsecureiotupf.azurecr.io}
 HOST=${HOST:-secureiot-upf.belgiumcentral.cloudapp.azure.com}
 MQTT_HOST=${MQTT_HOST:-$HOST}   # same public IP, port 8883 (Traefik TCP passthrough)
