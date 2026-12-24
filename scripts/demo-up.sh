@@ -3,6 +3,8 @@
 set -euo pipefail
 echo "Starting vm-siot-1 (Wazuh) and aks-siot..."
 az vm start -g rg-siot -n vm-siot-1 --no-wait
+# wait for any stop/start still in progress (e.g. demo-down.sh run a few minutes ago)
+until [[ $(az aks show -g rg-siot -n aks-siot --query provisioningState -o tsv) =~ ^(Succeeded|Failed|Canceled)$ ]]; do sleep 20; done
 state=$(az aks show -g rg-siot -n aks-siot --query powerState.code -o tsv)
 [[ $state == Running ]] || az aks start -g rg-siot -n aks-siot
 az aks get-credentials -g rg-siot -n aks-siot --overwrite-existing >/dev/null
