@@ -7,7 +7,10 @@ docker info >/dev/null
 umask 077
 mkdir -p secrets
 chmod 700 secrets
-if [[ $1 == secure-local ]]; then sh ./gen-certs.sh; fi
+if [[ $1 == secure-local ]]; then
+    sh ./gen-certs.sh
+    sh ./init-ca.sh
+fi
 for name in influx_admin_password influx_admin_token grafana_admin_password; do
   if [[ ! -s secrets/$name ]]; then openssl rand -hex 32 | tr -d '\n' > "secrets/$name"; fi
 done
@@ -32,3 +35,7 @@ for mode in write read; do
   fi
 done
 docker compose up -d
+if [[ $1 == secure-local ]]; then
+    docker compose up -d --no-deps \
+        --force-recreate mosquitto
+fi
