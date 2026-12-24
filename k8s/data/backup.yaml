@@ -1,0 +1,139 @@
+# InfluxDB backup and restore (KAN-24, Ilyas BOULAID), ported from
+# secureiot-data/tools/backup-influx.sh and restore-influx.sh to Kubernetes.
+# Backups go to an Azure Files share, separate from the database disk.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: influx-backups
+  namespace: iot-data
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: azurefile-csi
+  resources:
+    requests: {storage: 5Gi}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backup-scripts
+  namespace: iot-data
+data:
+  backup.sh: |
+    #!/bin/sh
+    # Hot backup: production keeps receiving measurements during the copy.
+    set -eu
+    name="iot-$(date -u +%Y%m%dT%H%M%SZ)"
+    target="/backups/$name"
+    echo "Backing up bucket 'iot' from influxdb:8086 to $target ..."
+    influx backup --host http://influxdb:8086 -t "$INFLUX_TOKEN" --org secureiot --bucket iot "$target"
+    ls "$target"/*.manifest >/dev/null 2>&1 || { echo "FAILED: no manifest in backup"; exit 1; }
+    { echo "bucket=iot"; echo "date_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; } > "$target/backup-info.txt"
+    (cd "$target" && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum > SHA256SUMS)
+    # keep the 10 most recent backups
+    ls -d /backups/iot-* | sort | head -n -10 | xargs -r rm -rf
+    echo "OK: $name ($(find "$target" -type f | wc -l) files, $(du -sh "$target" | cut -f1))"
+  restore-test.sh: |
+    #!/bin/sh
+    # Restore the latest backup into a brand-new, empty InfluxDB (inside this pod),
+    # then compare the last s01 reading with the same timestamp in production.
+    set -eu
+    latest=$(ls -d /backups/iot-* 2>/dev/null | sort | tail -1)
+    [ -n "$latest" ] || { echo "FAILED: no backup found, run a backup first"; exit 1; }
+    echo "Backup: $(basename "$latest")"
+    (cd "$latest" && sha256sum -c SHA256SUMS >/dev/null) && echo "Integrity: SHA256 checksums OK"
+    mkdir -p /tmp/r
+    influxd --bolt-path /tmp/r/influxd.bolt --engine-path /tmp/r/engine --http-bind-address :8087 >/tmp/r/log 2>&1 &
+    for i in $(seq 60); do influx ping --host http://localhost:8087 >/dev/null 2>&1 && break; sleep 1; done
+    tok=$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')
+    influx setup -f --host http://localhost:8087 -u restore -p "$tok" -o secureiot -b scratch -t "$tok" >/dev/null
+    influx restore --host http://localhost:8087 -t "$tok" --org secureiot --bucket iot "$latest" >/dev/null
+    echo "Restored into an empty InfluxDB instance"
+    q='from(bucket:"iot") |> range(start:-30d) |> filter(fn:(r)=> r._field=="temperature" and r.device=="s01") |> last() |> keep(columns:["_time","_value"])'
+    line=$(influx query --host http://localhost:8087 -t "$tok" -o secureiot --raw "$q" | grep -E '^,[^,]*,[0-9]' | tail -1)
+    t=$(echo "$line" | cut -d, -f4); v=$(echo "$line" | cut -d, -f5 | tr -d '\r')
+    echo "Restored copy : s01 last reading  $t  ->  $v C"
+    p='import "date"
+    t0 = time(v: "'"$t"'")
+    from(bucket:"iot") |> range(start: t0, stop: date.add(d: 1ns, to: t0)) |> filter(fn:(r)=> r._field=="temperature" and r.device=="s01") |> keep(columns:["_time","_value"])'
+    pv=$(influx query --host http://influxdb:8086 -t "$INFLUX_TOKEN" -o secureiot --raw "$p" | grep -E '^,[^,]*,[0-9]' | tail -1 | cut -d, -f5 | tr -d '\r')
+    echo "Production    : s01 reading at   $t  ->  $pv C"
+    if [ -n "$v" ] && [ "$v" = "$pv" ]; then echo "RESULT: MATCH - same sensor, same timestamp, same value"; else echo "RESULT: MISMATCH"; exit 1; fi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: influx-backup
+  namespace: iot-data
+spec:
+  schedule: "0 */6 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      ttlSecondsAfterFinished: 3600
+      template:
+        metadata:
+          labels: {role: influx-client}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext: {runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: {type: RuntimeDefault}}
+          containers:
+            - name: backup
+              image: influxdb:2.7.11
+              command: ["sh", "/scripts/backup.sh"]
+              env:
+                - {name: HOME, value: /tmp}
+                - name: INFLUX_TOKEN
+                  valueFrom: {secretKeyRef: {name: influx-admin, key: admin-token}}
+              securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+              volumeMounts:
+                - {name: backups, mountPath: /backups}
+                - {name: scripts, mountPath: /scripts}
+          volumes:
+            - name: backups
+              persistentVolumeClaim: {claimName: influx-backups}
+            - name: scripts
+              configMap: {name: backup-scripts}
+---
+# Template only (suspended): the Control Center creates a Job from it on demand.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: influx-restore-test
+  namespace: iot-data
+spec:
+  schedule: "0 0 1 1 *"
+  suspend: true
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 3600
+      template:
+        metadata:
+          labels: {role: influx-client}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext: {runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: {type: RuntimeDefault}}
+          containers:
+            - name: restore
+              image: influxdb:2.7.11
+              command: ["sh", "/scripts/restore-test.sh"]
+              env:
+                - name: INFLUX_TOKEN
+                  valueFrom: {secretKeyRef: {name: influx-admin, key: admin-token}}
+                - {name: HOME, value: /tmp}
+              resources:
+                limits: {memory: 768Mi}
+              securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+              volumeMounts:
+                - {name: backups, mountPath: /backups, readOnly: true}
+                - {name: scripts, mountPath: /scripts}
+          volumes:
+            - name: backups
+              persistentVolumeClaim: {claimName: influx-backups}
+            - name: scripts
+              configMap: {name: backup-scripts}

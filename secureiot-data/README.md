@@ -1,15 +1,11 @@
-# Local sensor pipeline
+# Local sensor pipeline (Docker Compose)
 
-From this directory on Linux, run `./start-local.sh insecure` for the isolated baseline or `./start-local.sh secure-local` for the certificate-based stack. Both require Docker Compose, OpenSSL, Bash and Python 3. Both stacks can run together with Docker Compose 2.24.4 or newer. The secured dashboard uses http://localhost:3001 and the baseline uses http://localhost:3000. Each keeps its own database volume and generated credentials.
+> The production platform now runs on AKS: see the [main README](../README.md).
+> This folder is the local development stack. It also holds the original scripts the
+> Kubernetes version reuses: `secure-local/gen-certs.sh`, `enroll-sensor.sh`, `revoke-sensor.sh`
+> and `init-ca.sh` (Zakariyae), and `tools/*influx*` (Ilyas, ported to `k8s/data/backup.yaml`).
 
-For a baseline smoke check, wait for Telegraf to connect, then send one reading from inside the Compose network:
-
-```sh
-docker compose -f insecure/docker-compose.yml exec mosquitto mosquitto_pub \
-  -t sensors/s01/telemetry -m '{"temperature":22.5,"humidity":41,"battery":88}' -q 1
-```
-
-Open http://localhost:3000, sign in as `admin` with the password from `<mode>/secrets/grafana_admin_password`, and open **SecureIoT → Sensor telemetry**. Check that s01 appears with the three values above. The plaintext broker is only reachable inside the baseline network.
+From this directory on Linux, run `./start-local.sh secure-local` (Docker Compose, OpenSSL, Bash, Python 3). Grafana is at http://localhost:3001; sign in as `admin` with the password from `secure-local/secrets/grafana_admin_password`.
 
 For the secure stack, create a local Python environment and install the simulator dependency before publishing readings with the device certificate.
 
@@ -20,21 +16,7 @@ python3 -m venv .venv
   --ca secure-local/certs/ca.crt --cert secure-local/certs/s01.crt --key secure-local/certs/s01.key
 ```
 
-Both stacks store the device ID from the topic as the InfluxDB tag `device` in the `iot` bucket. Grafana reads the bucket using its own token. Generated certificates and secrets are for local use.
-
-## Démonstration pour la revue de projet
-
-Depuis ce dossier, avec la pile sécurisée démarrée, lancer
-`.venv/bin/python tools/demo-secure.py`. Le script compare deux connexions TLS au même
-courtier, puis envoie trois mesures par capteur avec les identités s01, s02 et s03.
-Il interroge la source InfluxDB de Grafana pour vérifier les nouvelles mesures et
-le compteur de capteurs actifs. Une panne réseau ou une erreur de validation du
-certificat serveur interrompt le test.
-
-Afficher les résultats horodatés et le tableau **Sensor telemetry** sur le port 3001.
-Le compteur inclut tout capteur ayant transmis une température dans les cinq dernières
-minutes. Pour le volet cloud, présenter séparément les ressources du groupe Azure
-`rg-siot`. La démonstration des capteurs s'exécute actuellement sur Docker local.
+The stack stores the device ID from the topic as the InfluxDB tag `device` in the `iot` bucket. Grafana reads the bucket using its own token. Generated certificates and secrets are for local use.
 
 ## Sauvegarde et restauration des mesures (KAN-24)
 
@@ -78,23 +60,6 @@ docker compose -p secureiot-recovery -f tools/recovery/docker-compose.yml down -
 
 À l'étape 4, la production affiche déjà des mesures plus récentes, tandis que l'instance
 de récupération s'arrête à la dernière mesure sauvegardée.
-
-### Sur la VM Azure (pile `secureiotazure`)
-
-```sh
-# Sur la VM, dans le dossier secureiot-data déployé
-tools/backup-influx.sh -p secureiotazure ~/backups
-
-# Depuis le poste de l'administrateur : récupérer la sauvegarde hors de la VM
-scp -r azureuser@<IP_VM>:backups/iot-secureiotazure-AAAAMMJJTHHMMSSZ ./backups/
-
-# Restaurer (sur la VM ou sur un poste avec Docker), dans un projet de récupération distinct
-tools/restore-influx.sh -p secureiot-recovery backups/iot-secureiotazure-AAAAMMJJTHHMMSSZ
-tools/influx-last.sh -p secureiot-recovery s01
-```
-
-Sous Windows, lancer les scripts depuis Git Bash ; ils désactivent eux-mêmes la conversion
-des chemins (`MSYS_NO_PATHCONV=1`).
 
 ## Gestion dynamique des capteurs MQTT
 
@@ -171,32 +136,6 @@ sudo ./secure-local/renew-crl.sh
 ```
 
 La CRL possède une durée de validité de 30 jours. Son renouvellement conserve les révocations existantes.
-
-### 6. Déploiement Azure
-
-Les fichiers de configuration systemd sont disponibles dans :
-
-- `secure-local/systemd/secureiot-crl.service`
-- `secure-local/systemd/secureiot-crl.timer`
-
-Le chemin de déploiement proposé est `/opt/secureiot/secureiot-data`. Il doit être confirmé ou adapté avant l'installation.
-
-L'installation doit être réalisée sur la VM Azure existante, avec des scripts protégés contre les modifications non autorisées et des permissions Linux appropriées pour la CA et ses fichiers.
-
-Après validation du chemin et des permissions :
-
-```bash
-sudo install -m 644 secure-local/systemd/secureiot-crl.service /etc/systemd/system/
-sudo install -m 644 secure-local/systemd/secureiot-crl.timer /etc/systemd/system/
-
-sudo systemctl daemon-reload
-sudo systemctl start secureiot-crl.service
-sudo systemctl enable --now secureiot-crl.timer
-sudo systemctl status secureiot-crl.timer
-sudo systemctl list-timers secureiot-crl.timer
-```
-
-Le renouvellement est programmé chaque semaine.
 
 ### 7. Sécurité
 

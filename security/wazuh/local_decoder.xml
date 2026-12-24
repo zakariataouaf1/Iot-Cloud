@@ -1,0 +1,8 @@
+<!-- SecureIoT: logs forwarded from AKS by Fluent Bit (syslog, program name = service) -->
+<decoder name="secureiot-mosquitto">
+  <program_name>^mosquitto</program_name>
+</decoder>
+
+<decoder name="secureiot-keycloak">
+  <program_name>^keycloak</program_name>
+</decoder>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecureIoT Control Center</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/chart.umd.min.js"></script>
+<script src="/static/chartjs-adapter-date-fns.bundle.min.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">◆</span> SecureIoT</div>
+  <nav id="tabs">
+    <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="k8s">Kubernetes</button>
+    <button data-tab="devices">Devices</button>
+    <button data-tab="security">Security</button>
+    <button data-tab="data">Data</button>
+    <button data-tab="access">Access</button>
+    <button data-tab="infra">Infrastructure</button>
+  </nav>
+  <div class="user"><span id="who"></span><span id="role" class="role"></span><a class="btn sm" href="/logout">Sign out</a></div>
+</header>
+
+<main>
+<!-- ============================== OVERVIEW -->
+<section id="overview" class="on">
+  <div class="grid g4">
+    <div class="card kpi"><div class="v" id="k-active">–</div><div class="l">active sensors (last 60 s)</div></div>
+    <div class="card kpi"><div class="v" id="k-pods">–</div><div class="l">pods running on AKS</div></div>
+    <div class="card kpi"><div class="v" id="k-nodes">–</div><div class="l">Kubernetes nodes ready</div></div>
+    <div class="card kpi"><div class="v" id="k-alerts">–</div><div class="l">security alerts (24 h, Wazuh)</div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Path of a measurement <span class="owner">live status from Kubernetes</span></h3>
+    <div class="arch">
+      <div class="node" id="n-sensor"><b>Sensors</b><span>X.509 identity · mTLS</span></div><div class="arrow">→</div>
+      <div class="node" id="n-mosquitto"><b>Mosquitto</b><span>MQTT broker · TLS 8883 · ACL</span></div><div class="arrow">→</div>
+      <div class="node" id="n-telegraf"><b>Telegraf</b><span>collector · write-only token</span></div><div class="arrow">→</div>
+      <div class="node" id="n-influxdb"><b>InfluxDB</b><span>time series · persistent disk</span></div><div class="arrow">→</div>
+      <div class="node" id="n-grafana"><b>Grafana</b><span>dashboards · read-only token</span></div>
+    </div>
+    <div class="side">
+      <div class="node" id="n-traefik"><b>Traefik + Let's Encrypt</b><span>single HTTPS entry point</span></div>
+      <div class="node" id="n-keycloak"><b>Keycloak</b><span>SSO · roles admin / viewer</span></div>
+      <div class="node" id="n-fluent-bit"><b>Fluent Bit → Wazuh</b><span>security monitoring (SIEM)</span></div>
+      <div class="node" id="n-control-center"><b>Control Center</b><span>this page</span></div>
+    </div>
+  </div>
+  <div class="grid g21" style="margin-top:16px">
+    <div class="card"><h3>Temperature, last 10 minutes <span class="owner">InfluxDB</span></h3><div class="chart-box"><canvas id="chart"></canvas></div></div>
+    <div class="card"><h3>Latest readings</h3>
+      <table><thead><tr><th>Sensor</th><th>°C</th><th>Hum.</th><th>Batt.</th><th>Seen</th></tr></thead><tbody id="latest"></tbody></table>
+      <p class="small muted" style="margin-top:12px">Full dashboards: <a id="grafana-link" target="_blank">Grafana</a> (Keycloak SSO)</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== KUBERNETES -->
+<section id="k8s">
+  <div class="sec-title"><h2>Kubernetes on AKS</h2><span class="owner">Zakaria TAOUAF · infrastructure & integration</span></div>
+  <div class="grid g21">
+    <div class="card"><h3>Workloads</h3>
+      <table><thead><tr><th>Namespace</th><th>Kind</th><th>Name</th><th>Ready</th><th class="admin-only">Scale</th></tr></thead><tbody id="workloads"></tbody></table>
+    </div>
+    <div class="card"><h3>Nodes</h3><table><tbody id="nodes"></tbody></table>
+      <h3 style="margin-top:18px">Self-healing demo</h3>
+      <p class="small muted">Delete a pod: its Deployment or StatefulSet creates a new one within seconds. Sensors reconnect on their own, and InfluxDB data survives because it lives on an Azure disk.</p>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Pods</h3>
+      <table><thead><tr><th>Pod</th><th>Status</th><th>Node</th><th>Restarts</th><th>Age</th><th class="admin-only"></th></tr></thead><tbody id="pods"></tbody></table>
+    </div>
+    <div class="card"><h3>Cluster events & actions</h3><div class="feed" id="events"></div></div>
+  </div>
+</section>
+
+<!-- ============================== DEVICES -->
+<section id="devices">
+  <div class="sec-title"><h2>Device identities</h2><span class="owner">Zakariyae BOULAID · IoT simulation & MQTT</span></div>
+  <div class="grid g21">
+    <div class="card"><h3>Sensors and certificates</h3>
+      <table><thead><tr><th>Sensor</th><th>Certificate</th><th>Pod</th><th>Last reading</th><th class="admin-only">Actions</th></tr></thead><tbody id="devlist"></tbody></table>
+    </div>
+    <div class="card">
+      <h3>Enroll a new sensor</h3>
+      <p class="small muted">The device generates its own private key and sends a CSR. The SecureIoT CA signs it (<code>enroll-sensor.sh</code>), and Kubernetes starts the sensor as a new pod with its certificate stored as a Secret.</p>
+      <div class="row admin-only"><input id="newdev" placeholder="s05" maxlength="3"><button class="btn primary" onclick="enroll()">Enroll</button></div>
+      <h3 style="margin-top:20px">Revocation</h3>
+      <p class="small muted">Revoking adds the certificate to the CRL (<code>revoke-sensor.sh</code>). The new CRL is pushed to Mosquitto as a Secret, and a rolling restart applies it: the device's next connection is refused while the other sensors keep publishing.</p>
+      <pre id="devout" class="small" hidden></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== SECURITY -->
+<section id="security">
+  <div class="sec-title"><h2>Attack simulation & detection</h2><span class="owner">Otmane AMER · security monitoring</span></div>
+  <div class="grid g4">
+    <div class="card attack"><h3>Rogue device</h3><p class="small muted">Certificate signed by an unknown CA.</p>
+      <button class="btn danger admin-only" onclick="attack('rogue-device',this)">Launch</button><div class="result" id="r-rogue-device"></div></div>
+    <div class="card attack"><h3>No certificate</h3><p class="small muted">TLS client without any certificate.</p>
+      <button class="btn danger admin-only" onclick="attack('no-certificate',this)">Launch</button><div class="result" id="r-no-certificate"></div></div>
+    <div class="card attack"><h3>Topic spoofing</h3><p class="small muted">Valid sensor s01 publishes a fake reading as s02.</p>
+      <button class="btn danger admin-only" onclick="attack('topic-spoofing',this)">Launch</button><div class="result" id="r-topic-spoofing"></div></div>
+    <div class="card attack"><h3>Password brute force</h3><p class="small muted">Wrong passwords sent to Keycloak.</p>
+      <button class="btn danger admin-only" onclick="attack('brute-force',this)">Launch</button><div class="result" id="r-brute-force"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Wazuh alerts <span class="owner">Mosquitto + Keycloak logs → Fluent Bit → Wazuh manager (private VNet)</span></h3>
+    <table><thead><tr><th>Time</th><th>Level</th><th>Rule</th><th>Description</th><th>Source log</th></tr></thead><tbody id="alerts"></tbody></table>
+  </div>
+</section>
+
+<!-- ============================== DATA -->
+<section id="data">
+  <div class="sec-title"><h2>Data protection</h2><span class="owner">Ilyas BOULAID · data & storage</span></div>
+  <div class="grid g3">
+    <div class="card"><h3>Persistence</h3><p class="small muted">InfluxDB is a StatefulSet whose data lives on an encrypted Azure managed disk (PersistentVolumeClaim). Kill the InfluxDB pod in the Kubernetes tab: the new pod remounts the same disk and the curves continue.</p></div>
+    <div class="card"><h3>Hot backup</h3><p class="small muted">A CronJob runs <code>influx backup</code> every 6 hours onto a separate backup volume, while sensors keep writing. You can also run one now.</p>
+      <button class="btn primary admin-only" onclick="job('/api/backup')">Back up now</button></div>
+    <div class="card"><h3>Restore test</h3><p class="small muted">Restores the latest backup into a brand-new empty InfluxDB, then reads the last s01 reading so it can be compared with production.</p>
+      <button class="btn primary admin-only" onclick="job('/api/restore-test')">Restore & verify</button></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Backup and restore jobs</h3><div id="jobs"></div></div>
+</section>
+
+<!-- ============================== ACCESS -->
+<section id="access">
+  <div class="sec-title"><h2>Identity & access</h2><span class="owner">Reda ALAOUI · Keycloak SSO</span></div>
+  <div class="grid g3">
+    <div class="card"><h3>Your session</h3><dl class="infra"><dt>User</dt><dd id="a-user"></dd><dt>Realm roles</dt><dd id="a-roles"></dd></dl>
+      <p class="small muted">Roles come from the Keycloak realm <code>secureiot</code> through OpenID Connect. Here and in Grafana, <b>admin</b> can act and <b>viewer</b> is read-only.</p></div>
+    <div class="card"><h3>Single sign-on</h3>
+      <p class="small muted">The same Keycloak account opens Grafana. Its role decides Admin or Viewer there too.</p>
+      <div class="row"><a class="btn primary" id="sso-grafana" target="_blank">Open Grafana</a><a class="btn" id="sso-account" target="_blank">My Keycloak account</a></div></div>
+    <div class="card"><h3>Demo accounts</h3><table>
+      <tr><td><code>equipe-demo</code></td><td><span class="pill warn">admin</span></td></tr>
+      <tr><td><code>prof-demo</code></td><td><span class="pill">viewer</span></td></tr>
+      <tr><td><code>intern-demo</code></td><td><span class="pill">brute-force target</span></td></tr></table>
+      <p class="small muted">Brute-force protection: 5 failures lock the account temporarily.</p></div>
+  </div>
+</section>
+
+<!-- ============================== INFRA -->
+<section id="infra">
+  <div class="sec-title"><h2>Azure infrastructure (Terraform)</h2><span class="owner">Zakaria TAOUAF</span></div>
+  <div class="grid g3">
+    <div class="card"><h3>Cloud resources</h3><dl class="infra" id="infra-list"></dl></div>
+    <div class="card"><h3>Network security</h3><ul class="small">
+      <li>Public entry points: <b>HTTPS 443</b> (Traefik) and <b>MQTT/TLS 8883</b> (Mosquitto, client certificate required).</li>
+      <li>InfluxDB, Keycloak database and Wazuh have <b>no public address</b>.</li>
+      <li>Kubernetes <b>NetworkPolicies</b> (Calico): default deny, then one rule per allowed flow.</li>
+      <li>Wazuh VM: SSH from a single /32 address. Logs arrive over the private VNet.</li></ul></div>
+    <div class="card"><h3>Kubernetes hardening</h3><ul class="small">
+      <li>One namespace per layer: edge, data, identity, apps, devices, security.</li>
+      <li>Secrets for every password, token and private key. Nothing is stored in Git.</li>
+      <li>Least-privilege RBAC for this Control Center's ServiceAccount.</li>
+      <li>Non-root containers, dropped capabilities, resource limits, health probes.</li>
+      <li>Images in a private Azure Container Registry, pulled with a managed identity.</li></ul></div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

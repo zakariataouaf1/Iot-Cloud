@@ -46,8 +46,8 @@ resource "azurerm_subnet" "main" {
 }
 
 # 4. Network Security Group (the firewall, like an AWS Security Group)
-#    For now: SSH only, and only from your own IP.
-#    Later: add 443 (Traefik) and 8883 (MQTT over TLS).
+#    The VM hosts the Wazuh SIEM: from the internet only SSH, and only from one /32.
+#    AKS nodes (snet-aks, same VNet) reach Wazuh privately (default AllowVnetInBound).
 resource "azurerm_network_security_group" "nsg" {
   name                = "nsg-${var.prefix}"
   location            = azurerm_resource_group.rg.location
@@ -97,7 +97,8 @@ resource "azurerm_network_interface" "vm" {
   }
 }
 
-# 7. The Linux VM (like an EC2 instance). Docker is installed by cloud-init.
+# 7. The Linux VM running Wazuh (manager + indexer + dashboard) in Docker,
+#    installed by security/wazuh/setup-wazuh-vm.sh. Docker comes from cloud-init.
 resource "azurerm_linux_virtual_machine" "vm" {
   name                  = "vm-${var.prefix}-1"
   location              = azurerm_resource_group.rg.location

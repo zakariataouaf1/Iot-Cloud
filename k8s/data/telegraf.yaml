@@ -1,0 +1,79 @@
+# MQTT -> InfluxDB collector. Uses a write-only InfluxDB token and its own
+# client certificate. MQTT shared subscription ($share/...) lets us run
+# several replicas that split the load instead of duplicating it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: telegraf-config
+  namespace: iot-data
+data:
+  telegraf.conf: |
+    [agent]
+      flush_interval = "2s"
+      omit_hostname = true
+
+    [[inputs.mqtt_consumer]]
+      servers = ["ssl://mosquitto.iot-edge.svc.cluster.local:8883"]
+      topics = ["$share/telegraf/sensors/+/telemetry"]
+      qos = 1
+      # keep retrying while the broker restarts (e.g. after a certificate revocation)
+      startup_error_behavior = "retry"
+      connection_timeout = "10s"
+      tls_ca = "/certs/ca.crt"
+      tls_cert = "/certs/tls.crt"
+      tls_key = "/certs/tls.key"
+      data_format = "json"
+      name_override = "telemetry"
+      fieldinclude = ["temperature", "humidity", "battery"]
+
+      [[inputs.mqtt_consumer.topic_parsing]]
+        topic = "sensors/+/telemetry"
+        tags = "_/device/_"
+
+    [[outputs.influxdb_v2]]
+      urls = ["http://influxdb:8086"]
+      organization = "secureiot"
+      bucket = "iot"
+      token = "${INFLUX_WRITE_TOKEN}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telegraf
+  namespace: iot-data
+  labels: {app: telegraf}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: telegraf}
+  template:
+    metadata:
+      labels: {app: telegraf}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: telegraf
+          image: telegraf:1.32-alpine
+          command: ["telegraf", "--config", "/etc/telegraf/telegraf.conf"]
+          env:
+            - name: INFLUX_WRITE_TOKEN
+              valueFrom: {secretKeyRef: {name: influx-write-token, key: token}}
+          resources:
+            requests: {cpu: 20m, memory: 48Mi}
+            limits: {cpu: 300m, memory: 192Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: config, mountPath: /etc/telegraf, readOnly: true}
+            - {name: cert, mountPath: /certs, readOnly: true}
+      volumes:
+        - name: config
+          configMap: {name: telegraf-config}
+        - name: cert
+          secret: {secretName: telegraf-mqtt}

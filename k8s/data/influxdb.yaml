@@ -1,0 +1,77 @@
+# Time-series database. StatefulSet + PersistentVolumeClaim on an Azure managed
+# disk (encrypted at rest): data survives pod deletion and node changes.
+# No public address: only Telegraf, Grafana, the Control Center and backup jobs reach it.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: influxdb
+  namespace: iot-data
+  labels: {app: influxdb}
+spec:
+  serviceName: influxdb
+  replicas: 1
+  selector:
+    matchLabels: {app: influxdb}
+  template:
+    metadata:
+      labels: {app: influxdb}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: influxdb
+          image: influxdb:2.7.11
+          ports: [{containerPort: 8086, name: http}]
+          env:
+            - {name: DOCKER_INFLUXDB_INIT_MODE, value: setup}
+            - {name: DOCKER_INFLUXDB_INIT_USERNAME, value: admin}
+            - {name: DOCKER_INFLUXDB_INIT_PASSWORD_FILE, value: /run/secrets/influx/admin-password}
+            - {name: DOCKER_INFLUXDB_INIT_ADMIN_TOKEN_FILE, value: /run/secrets/influx/admin-token}
+            - {name: DOCKER_INFLUXDB_INIT_ORG, value: secureiot}
+            - {name: DOCKER_INFLUXDB_INIT_BUCKET, value: iot}
+            - {name: DOCKER_INFLUXDB_INIT_RETENTION, value: 30d}
+            - {name: INFLUXD_REPORTING_DISABLED, value: "true"}
+          readinessProbe:
+            httpGet: {path: /health, port: 8086}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: 8086}
+            initialDelaySeconds: 30
+            periodSeconds: 15
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/influxdb2}
+            - {name: config, mountPath: /etc/influxdb2}
+            - {name: admin, mountPath: /run/secrets/influx, readOnly: true}
+      volumes:
+        - name: config
+          emptyDir: {}
+        - name: admin
+          secret: {secretName: influx-admin}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: managed-csi
+        resources:
+          requests: {storage: 8Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: influxdb
+  namespace: iot-data
+spec:
+  selector: {app: influxdb}
+  ports: [{name: http, port: 8086, targetPort: 8086}]

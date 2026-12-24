@@ -7,7 +7,8 @@
 set -e
 cd "$(dirname "$0")"
 umask 077
-mkdir -p certs && cd certs
+# CERT_DIR and MQTT_SANS let scripts/deploy.sh reuse this script for Kubernetes.
+mkdir -p "${CERT_DIR:-certs}" && cd "${CERT_DIR:-certs}"
 
 new_ca() {  # new_ca <fichier> <nom>
   if [ -s "$1.crt" ] && [ -s "$1.key" ]; then return 0; fi
@@ -45,7 +46,7 @@ sign() {  # sign <nom> <ca> <usage> [subjectAltName]
 
 echo "CA SecureIoT :"
 new_ca ca "SecureIoT Local CA"
-sign mosquitto ca serverAuth "DNS:mosquitto,DNS:localhost,IP:127.0.0.1"
+sign mosquitto ca serverAuth "${MQTT_SANS:-DNS:mosquitto,DNS:localhost,IP:127.0.0.1}"
 sign telegraf ca clientAuth
 for s in s01 s02 s03; do sign "$s" ca clientAuth; done
 

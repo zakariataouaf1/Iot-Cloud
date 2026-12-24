@@ -1,0 +1,108 @@
+# MQTT broker. Only TLS 8883, client certificate mandatory (mTLS),
+# certificate CN = MQTT username, ACL: each sensor writes only its own topic.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mosquitto-config
+  namespace: iot-edge
+data:
+  mosquitto.conf: |
+    per_listener_settings false
+    allow_anonymous false
+    persistence false
+    listener 8883
+    cafile   /mosquitto/certs/ca.crt
+    certfile /mosquitto/certs/tls.crt
+    keyfile  /mosquitto/certs/tls.key
+    crlfile  /mosquitto/crl/ca.crl
+    tls_version tlsv1.2
+    require_certificate true
+    use_identity_as_username true
+    acl_file /mosquitto/config/acl
+    log_dest stdout
+    log_type all
+    log_timestamp_format %Y-%m-%dT%H:%M:%S
+    connection_messages true
+  acl: |
+    # Telegraf may only READ sensor telemetry
+    user telegraf
+    topic read sensors/#
+    # Each sensor may only WRITE its own topic (%u = certificate CN)
+    pattern write sensors/%u/telemetry
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mosquitto
+  namespace: iot-edge
+  labels: {app: mosquitto}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: mosquitto}
+  template:
+    metadata:
+      labels: {app: mosquitto}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1883
+        runAsGroup: 1883
+        fsGroup: 1883
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: mosquitto
+          image: eclipse-mosquitto:2.0.20
+          ports: [{containerPort: 8883, name: mqtts}]
+          readinessProbe:
+            tcpSocket: {port: 8883}
+            periodSeconds: 3
+          livenessProbe:
+            tcpSocket: {port: 8883}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 300m, memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: config, mountPath: /mosquitto/config, readOnly: true}
+            - {name: tls, mountPath: /mosquitto/certs, readOnly: true}
+            - {name: crl, mountPath: /mosquitto/crl, readOnly: true}
+      volumes:
+        - name: config
+          configMap: {name: mosquitto-config, defaultMode: 0440}
+        - name: tls
+          secret: {secretName: mosquitto-tls, defaultMode: 0440}
+        - name: crl
+          secret: {secretName: mosquitto-crl, defaultMode: 0440}
+---
+# Internal address used by Telegraf and the simulated sensors
+apiVersion: v1
+kind: Service
+metadata:
+  name: mosquitto
+  namespace: iot-edge
+spec:
+  selector: {app: mosquitto}
+  ports: [{name: mqtts, port: 8883, targetPort: 8883}]
+---
+# Public access for real devices goes through Traefik on the same public IP as
+# the website: mqtts://secureiot-upf.belgiumcentral.cloudapp.azure.com:8883
+# TLS passthrough = Traefik never decrypts; Mosquitto still checks the client certificate.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRouteTCP
+metadata:
+  name: mosquitto
+  namespace: iot-edge
+spec:
+  entryPoints: [mqtts]
+  routes:
+    - match: HostSNI(`*`)
+      services: [{name: mosquitto, port: 8883}]
+  tls:
+    passthrough: true

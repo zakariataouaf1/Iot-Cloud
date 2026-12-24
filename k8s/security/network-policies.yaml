@@ -1,0 +1,87 @@
+# Zero-trust networking, enforced by Calico: every namespace starts with
+# "deny all incoming traffic", then each allowed flow is listed explicitly.
+# Result: a compromised sensor cannot reach InfluxDB, Keycloak's database is
+# only reachable by Keycloak, etc.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-deny-ingress, namespace: iot-edge}
+spec: {podSelector: {}, policyTypes: [Ingress]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-deny-ingress, namespace: iot-data}
+spec: {podSelector: {}, policyTypes: [Ingress]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-deny-ingress, namespace: iot-identity}
+spec: {podSelector: {}, policyTypes: [Ingress]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-deny-ingress, namespace: iot-apps}
+spec: {podSelector: {}, policyTypes: [Ingress]}
+---
+# Sensors: nothing may connect to them, and they may only talk to the broker (+ DNS)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: sensors-lockdown, namespace: iot-devices}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  egress:
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: iot-edge}}, podSelector: {matchLabels: {app: mosquitto}}}]
+      ports: [{port: 8883, protocol: TCP}]
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}}]
+      ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
+---
+# MQTT/TLS is the public entry point for devices (authentication = client certificate)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: mosquitto-mqtts, namespace: iot-edge}
+spec:
+  podSelector: {matchLabels: {app: mosquitto}}
+  ingress: [{ports: [{port: 8883, protocol: TCP}]}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: influxdb-clients, namespace: iot-data}
+spec:
+  podSelector: {matchLabels: {app: influxdb}}
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: telegraf}}
+        - podSelector: {matchLabels: {role: influx-client}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: iot-apps}}
+          podSelector: {matchExpressions: [{key: app, operator: In, values: [grafana, control-center]}]}
+      ports: [{port: 8086, protocol: TCP}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: keycloak-http, namespace: iot-identity}
+spec:
+  podSelector: {matchLabels: {app: keycloak}}
+  ingress:
+    - from:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: ingress}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: iot-apps}}
+          podSelector: {matchExpressions: [{key: app, operator: In, values: [grafana, control-center]}]}
+      ports: [{port: 8080, protocol: TCP}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: postgres-keycloak-only, namespace: iot-identity}
+spec:
+  podSelector: {matchLabels: {app: postgres}}
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: keycloak}}}]
+      ports: [{port: 5432, protocol: TCP}]
+---
+# Web apps: only through Traefik (and Let's Encrypt HTTP-01 challenge solver)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: web-from-ingress, namespace: iot-apps}
+spec:
+  podSelector: {}
+  ingress:
+    - from: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: ingress}}}]

@@ -1,0 +1,105 @@
+# Grafana at https://<host>/grafana. Sign-in through Keycloak: realm role
+# "admin" -> Grafana Admin, otherwise Viewer. Reads InfluxDB with a read-only token.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-provisioning
+  namespace: iot-apps
+data:
+  datasource.yml: |
+    apiVersion: 1
+    datasources:
+      - name: SecureIoT
+        uid: secureiot-influx
+        type: influxdb
+        access: proxy
+        url: http://influxdb.iot-data.svc.cluster.local:8086
+        isDefault: true
+        jsonData: {version: Flux, organization: secureiot, defaultBucket: iot}
+        secureJsonData:
+          token: $INFLUX_READ_TOKEN
+  dashboards.yml: |
+    apiVersion: 1
+    providers:
+      - name: SecureIoT
+        folder: SecureIoT
+        type: file
+        options: {path: /var/lib/grafana/dashboards}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: iot-apps
+  labels: {app: grafana}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: grafana}
+  template:
+    metadata:
+      labels: {app: grafana}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 472, fsGroup: 472, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: grafana
+          image: grafana/grafana:11.3.0
+          env:
+            - name: PUBLIC_URL
+              valueFrom: {configMapKeyRef: {name: public-endpoints, key: public_url}}
+            - name: KC_URL
+              valueFrom: {configMapKeyRef: {name: public-endpoints, key: keycloak_url}}
+            - {name: GF_SERVER_ROOT_URL, value: "$(PUBLIC_URL)/grafana/"}
+            - {name: GF_SERVER_SERVE_FROM_SUB_PATH, value: "true"}
+            - {name: GF_ANALYTICS_REPORTING_ENABLED, value: "false"}
+            - {name: GF_USERS_ALLOW_SIGN_UP, value: "false"}
+            - {name: GF_AUTH_ANONYMOUS_ENABLED, value: "false"}
+            - {name: GF_SECURITY_COOKIE_SECURE, value: "true"}
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: grafana, key: admin-password}}
+            - name: INFLUX_READ_TOKEN
+              valueFrom: {secretKeyRef: {name: grafana, key: influx-read-token}}
+            - {name: GF_AUTH_GENERIC_OAUTH_ENABLED, value: "true"}
+            - {name: GF_AUTH_GENERIC_OAUTH_NAME, value: Keycloak}
+            - {name: GF_AUTH_GENERIC_OAUTH_CLIENT_ID, value: grafana}
+            - name: GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET
+              valueFrom: {secretKeyRef: {name: grafana, key: oauth-client-secret}}
+            - {name: GF_AUTH_GENERIC_OAUTH_SCOPES, value: "openid profile email"}
+            - {name: GF_AUTH_GENERIC_OAUTH_USE_PKCE, value: "true"}
+            - {name: GF_AUTH_GENERIC_OAUTH_AUTH_URL, value: "$(KC_URL)/realms/secureiot/protocol/openid-connect/auth"}
+            - {name: GF_AUTH_GENERIC_OAUTH_TOKEN_URL, value: "http://keycloak.iot-identity.svc.cluster.local:8080/auth/realms/secureiot/protocol/openid-connect/token"}
+            - {name: GF_AUTH_GENERIC_OAUTH_API_URL, value: "http://keycloak.iot-identity.svc.cluster.local:8080/auth/realms/secureiot/protocol/openid-connect/userinfo"}
+            - {name: GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH, value: preferred_username}
+            - {name: GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH, value: "contains(roles[*], 'admin') && 'Admin' || 'Viewer'"}
+            - {name: GF_AUTH_SIGNOUT_REDIRECT_URL, value: "$(KC_URL)/realms/secureiot/protocol/openid-connect/logout?client_id=grafana&post_logout_redirect_uri=$(PUBLIC_URL)/grafana/login"}
+          ports: [{containerPort: 3000, name: http}]
+          readinessProbe:
+            httpGet: {path: /grafana/api/health, port: 3000}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 384Mi}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: provisioning, mountPath: /etc/grafana/provisioning/datasources/datasource.yml, subPath: datasource.yml}
+            - {name: provisioning, mountPath: /etc/grafana/provisioning/dashboards/dashboards.yml, subPath: dashboards.yml}
+            - {name: dashboards, mountPath: /var/lib/grafana/dashboards}
+            - {name: data, mountPath: /var/lib/grafana}
+      volumes:
+        - name: provisioning
+          configMap: {name: grafana-provisioning}
+        - name: dashboards
+          configMap: {name: grafana-dashboards}
+        # Users come from Keycloak and dashboards from provisioning: no state to keep.
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: iot-apps
+spec:
+  selector: {app: grafana}
+  ports: [{name: http, port: 3000, targetPort: 3000}]

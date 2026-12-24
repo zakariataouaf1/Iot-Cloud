@@ -1,32 +1,24 @@
 # Repository Guidelines
 
-## Project Structure & Module Organization
+## Project Structure
 
-`SecureIoT-progress.html` is the current project artifact: a self-contained, three-slide presentation covering the SecureIoT overview, technology stack, and team plan. It contains CSS in `<style>`, an inline SVG logo sprite, slide markup under `#deck`, and JavaScript navigation at the end. There are no separate source, test, or asset directories. Azure, Terraform, Docker, and MQTT components described in the slides are planned architecture; their implementations are not present here.
+- `infra/terraform/`: Azure network, NSG and the Wazuh VM (`vm-siot-1`). Its state file lives outside the repo (`*.tfbackend`).
+- `infra/aks/`: AKS cluster, container registry, node subnet. Its local state file is `infra/aks/terraform.tfstate`. Never delete it.
+- `k8s/`: Kubernetes manifests, one folder per namespace layer. `scripts/deploy.sh` renders the `ACR/`, `:TAG`, `__HOST__` and `__DEVICE__` placeholders.
+- `apps/control-center/`: FastAPI and vanilla JS web UI. Build it from the repo root, because it copies the PKI scripts from `secureiot-data/secure-local/`.
+- `apps/sensor/`: the simulated MQTT device image.
+- `security/wazuh/`: Wazuh installer for the VM, decoders and rules.
+- `secureiot-data/`: the original Docker Compose stack and the teammates' scripts.
+- `.secrets/`: generated passwords, PKI and `ACCESS.txt`. Ignored by Git.
 
-## Build, Test, and Development Commands
+## Build, Deploy, Demo
 
-No dependency installation or build step is required. Open `SecureIoT-progress.html` directly in a browser, or serve the repository locally:
+- Build images with a **new tag every time**. Nodes use `IfNotPresent`, so re-pushing the same tag is not picked up.
+- `scripts/deploy.sh <tag>` is idempotent. `scripts/demo-up.sh` and `scripts/demo-down.sh` start and stop billing. `scripts/wazuh-tunnel.sh` opens the Wazuh UI.
 
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1
-```
+## Conventions
 
-Visit `http://127.0.0.1:8000/SecureIoT-progress.html`. Stop the server with `Ctrl+C`. Use the browser's Print / Save as PDF command to export the slides; print styles target one slide per page. No automated test, formatter, or linter commands are configured.
-
-## Coding Style & Naming Conventions
-
-Use two-space indentation for new HTML nesting and JavaScript blocks. Follow the existing compact CSS style, JavaScript semicolons, and double-quoted strings. Reuse `:root` design tokens such as `--accent` and existing classes such as `.slide`, `.tile`, and `.foot`. Name SVG symbols `i-<tool>` and reference them with `<use href="#i-tool">`. Keep assets embedded to preserve offline operation. Avoid reformatting imported SVG paths. When changing slide counts, update footers and introductory comments together.
-
-## Testing Guidelines
-
-Validation is manual; there is no test framework, test naming convention, or coverage threshold. After changes:
-
-- Review every slide for clipped text, missing icons, and alignment at different window sizes.
-- Check arrow buttons, keyboard navigation, Home/End, and fullscreen using `F`.
-- Load `#2` and `#3` directly and verify the selected slide.
-- Confirm offline rendering, a clean browser console, and three correctly paginated slides in print preview.
-
-## Commit & Pull Request Guidelines
-
-Git history is unavailable in this checkout, so no established commit convention can be verified. Use short, imperative subjects, for example `Fix stack slide alignment`. Keep changes focused. PR descriptions should explain the change, link a relevant issue when available, and record manual checks. Include screenshots for visual changes and PDF previews when print layout changes.
+- Use two-space YAML, pin image versions, and set a security context (non-root, dropped capabilities) on every pod.
+- Any new network flow needs a NetworkPolicy in `k8s/security/network-policies.yaml`.
+- Never commit secrets, keys or `.tfvars`. Validate changes against the live cluster with the README demo script.
+- Commit subjects are short and imperative, for example `Add sensor backoff`.

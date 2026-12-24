@@ -1,0 +1,74 @@
+# Keycloak: single sign-on for Grafana and the Control Center.
+# Served at https://<host>/auth behind Traefik. The realm "secureiot"
+# (roles admin/viewer, clients, demo users) is imported at first start
+# from the Secret keycloak-realm, rendered by scripts/deploy.sh.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: iot-identity
+  labels: {app: keycloak}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: keycloak}
+  template:
+    metadata:
+      labels: {app: keycloak}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 1000, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.0.7
+          args: ["start", "--import-realm"]
+          env:
+            - {name: KC_DB, value: postgres}
+            - {name: KC_DB_URL, value: "jdbc:postgresql://postgres:5432/keycloak"}
+            - {name: KC_DB_USERNAME, value: keycloak}
+            - name: KC_DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: keycloak-db, key: password}}
+            - name: KC_HOSTNAME
+              valueFrom: {configMapKeyRef: {name: public-endpoints, key: keycloak_url}}
+            - {name: KC_HTTP_ENABLED, value: "true"}
+            - {name: KC_HTTP_RELATIVE_PATH, value: /auth}
+            - {name: KC_PROXY_HEADERS, value: xforwarded}
+            - {name: KC_HEALTH_ENABLED, value: "true"}
+            - {name: KC_BOOTSTRAP_ADMIN_USERNAME, value: admin}
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: keycloak-admin, key: password}}
+            # Log login successes/failures so Fluent Bit can ship them to Wazuh
+            - {name: KC_SPI_EVENTS_LISTENER_JBOSS_LOGGING_SUCCESS_LEVEL, value: info}
+            - {name: KC_SPI_EVENTS_LISTENER_JBOSS_LOGGING_ERROR_LEVEL, value: warn}
+            - {name: JAVA_OPTS_KC_HEAP, value: "-XX:MaxRAMPercentage=65"}
+          ports:
+            - {containerPort: 8080, name: http}
+            - {containerPort: 9000, name: management}
+          startupProbe:
+            httpGet: {path: /auth/health/started, port: 9000}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /auth/health/ready, port: 9000}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /auth/health/live, port: 9000}
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 200m, memory: 600Mi}
+            limits: {cpu: "1500m", memory: 1Gi}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: realm, mountPath: /opt/keycloak/data/import, readOnly: true}
+      volumes:
+        - name: realm
+          secret: {secretName: keycloak-realm}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  namespace: iot-identity
+spec:
+  selector: {app: keycloak}
+  ports: [{name: http, port: 8080, targetPort: 8080}]

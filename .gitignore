@@ -7,3 +7,6 @@ __pycache__/
 *.pem
 infra/terraform/output_infos.txt
 SecureIoT-Compte-rendu-Ilyas-BOULAID.pdf
+
+# Generated passwords, certificates and realm export
+.secrets/

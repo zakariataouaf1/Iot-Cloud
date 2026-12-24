@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Start the selected local stack.
 set -euo pipefail
-case "${1:-}" in insecure|secure-local) ;; *) echo "Usage: $0 insecure|secure-local" >&2; exit 2;; esac
+case "${1:-}" in secure-local) ;; *) echo "Usage: $0 secure-local" >&2; exit 2;; esac
 cd "$(dirname "$0")/$1"
 docker info >/dev/null
 umask 077

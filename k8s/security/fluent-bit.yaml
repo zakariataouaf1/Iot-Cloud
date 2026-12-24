@@ -1,0 +1,109 @@
+# Ships the security-relevant logs of Mosquitto and Keycloak to the Wazuh
+# manager on the private VNet (syslog UDP 514 on vm-siot-1, 10.10.1.4).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fluent-bit
+  namespace: iot-security
+data:
+  fluent-bit.conf: |
+    [SERVICE]
+        Flush        2
+        Log_Level    info
+        Parsers_File /fluent-bit/etc/parsers.conf
+        HTTP_Server  On
+        HTTP_Port    2020
+
+    [INPUT]
+        Name             tail
+        Tag              mqtt.*
+        Path             /var/log/containers/mosquitto-*_iot-edge_mosquitto-*.log
+        Parser           cri
+        DB               /var/fluent-bit/mqtt.db
+        Refresh_Interval 5
+
+    [INPUT]
+        Name             tail
+        Tag              kc.*
+        Path             /var/log/containers/keycloak-*_iot-identity_keycloak-*.log
+        Parser           cri
+        DB               /var/fluent-bit/kc.db
+        Refresh_Interval 5
+
+    # Keep security events only (connections, TLS refusals, ACL denials, logins)
+    [FILTER]
+        Name  grep
+        Match mqtt.*
+        Regex message (New client connected|Denied|OpenSSL|certificate|revoked|refused|not authori)
+        # the TCP health probe opens and closes the port: not a security event
+        Exclude message unexpected eof
+
+    [FILTER]
+        Name  grep
+        Match kc.*
+        Regex message (LOGIN_ERROR|type="LOGIN"|USER_TEMPORARILY|user_temporarily_disabled)
+
+    [FILTER]
+        Name  modify
+        Match mqtt.*
+        Add   app mosquitto
+
+    [FILTER]
+        Name  modify
+        Match kc.*
+        Add   app keycloak
+
+    [FILTER]
+        Name  modify
+        Match *
+        Add   node ${NODE_NAME}
+
+    [OUTPUT]
+        Name                 syslog
+        Match                *
+        Host                 10.10.1.4
+        Port                 514
+        Mode                 udp
+        Syslog_Format        rfc3164
+        Syslog_Hostname_Key  node
+        Syslog_Appname_Key   app
+        Syslog_Message_Key   message
+        Syslog_Severity_Preset 5
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: fluent-bit
+  namespace: iot-security
+  labels: {app: fluent-bit}
+spec:
+  selector:
+    matchLabels: {app: fluent-bit}
+  template:
+    metadata:
+      labels: {app: fluent-bit}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: fluent-bit
+          image: fluent/fluent-bit:3.2.4
+          env:
+            - name: NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {cpu: 200m, memory: 128Mi}
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - {name: config, mountPath: /fluent-bit/etc/fluent-bit.conf, subPath: fluent-bit.conf}
+            - {name: varlog, mountPath: /var/log, readOnly: true}
+            - {name: state, mountPath: /var/fluent-bit}
+      volumes:
+        - name: config
+          configMap: {name: fluent-bit}
+        - name: varlog
+          hostPath: {path: /var/log}
+        - name: state
+          hostPath: {path: /var/lib/fluent-bit-secureiot, type: DirectoryOrCreate}

@@ -1,0 +1,263 @@
+# SecureIoT Control Center: the demo web interface (apps/control-center).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: control-center
+  namespace: iot-apps
+---
+# Least privilege: read the platform, delete pods (self-healing demo), and
+# only the few writes each feature needs (see the Roles below).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: secureiot-observer
+rules:
+  - apiGroups: [""]
+    resources: [pods, events]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets, daemonsets]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: secureiot-node-reader
+rules:
+  - apiGroups: [""]
+    resources: [nodes]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: control-center-nodes
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: secureiot-node-reader}
+subjects: [{kind: ServiceAccount, name: control-center, namespace: iot-apps}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: secureiot-pod-killer
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: control-center-observer, namespace: iot-edge}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: secureiot-observer}
+subjects: [{kind: ServiceAccount, name: control-center, namespace: iot-apps}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: control-center-observer, namespace: iot-data}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: secureiot-observer}
+subjects: [{kind: ServiceAccount, name: control-center, namespace: iot-apps}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: control-center-observer, namespace: iot-identity}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: secureiot-observer}
+subjects: [{kind: ServiceAccount, name: control-center, namespace: iot-apps}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: control-center-observer, namespace: iot-apps}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: secureiot-observer}
+subjects: [{kind: ServiceAccount, name: control-center, namespace: iot-apps}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: control-center-observer, namespace: iot-devices}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: secureiot-observer}
+subjects: [{kind: ServiceAccount, name: control-center, namespace: iot-apps}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: control-center-observer, namespace: iot-security}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: secureiot-observer}
+subjects: [{kind: ServiceAccount, name: control-center, namespace: iot-apps}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: control-center-pod-killer, namespace: iot-edge}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: secureiot-pod-killer}
+subjects: [{kind: ServiceAccount, name: control-center, namespace: iot-apps}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: control-center-pod-killer, namespace: iot-data}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: secureiot-pod-killer}
+subjects: [{kind: ServiceAccount, name: control-center, namespace: iot-apps}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: control-center-pod-killer, namespace: iot-identity}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: secureiot-pod-killer}
+subjects: [{kind: ServiceAccount, name: control-center, namespace: iot-apps}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: control-center-pod-killer, namespace: iot-apps}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: secureiot-pod-killer}
+subjects: [{kind: ServiceAccount, name: control-center, namespace: iot-apps}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: control-center-pod-killer, namespace: iot-devices}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: secureiot-pod-killer}
+subjects: [{kind: ServiceAccount, name: control-center, namespace: iot-apps}]
+---
+# Devices: create/remove sensor pods and their certificate Secrets
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: control-center-devices, namespace: iot-devices}
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [create, delete]
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [create, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: control-center-devices, namespace: iot-devices}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: control-center-devices}
+subjects: [{kind: ServiceAccount, name: control-center, namespace: iot-apps}]
+---
+# Edge: publish a new CRL to Mosquitto and restart it, nothing else
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: control-center-crl, namespace: iot-edge}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [mosquitto-crl]
+    verbs: [get, patch]
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [mosquitto]
+    verbs: [patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: control-center-crl, namespace: iot-edge}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: control-center-crl}
+subjects: [{kind: ServiceAccount, name: control-center, namespace: iot-apps}]
+---
+# Data: scale Telegraf, run backup / restore jobs and read their logs
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: control-center-data, namespace: iot-data}
+rules:
+  - apiGroups: [apps]
+    resources: [deployments/scale]
+    resourceNames: [telegraf]
+    verbs: [patch]
+  - apiGroups: [batch]
+    resources: [cronjobs]
+    verbs: [get]
+  - apiGroups: [batch]
+    resources: [jobs]
+    verbs: [create, list, get]
+  - apiGroups: [""]
+    resources: [pods/log]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: control-center-data, namespace: iot-data}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: control-center-data}
+subjects: [{kind: ServiceAccount, name: control-center, namespace: iot-apps}]
+---
+# CA state (index.txt, serials, CRL) used by Zakariyae's enroll/revoke scripts
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pki-state
+  namespace: iot-apps
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: managed-csi
+  resources:
+    requests: {storage: 1Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: control-center
+  namespace: iot-apps
+  labels: {app: control-center}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: control-center}
+  template:
+    metadata:
+      labels: {app: control-center}
+    spec:
+      serviceAccountName: control-center
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      initContainers:
+        # First start only: seed the persistent CA volume from the bootstrap Secret
+        - name: seed-pki
+          image: ACR/control-center:TAG
+          command: ["sh", "-ec", "if [ ! -s /pki/certs/ca.crt ]; then mkdir -p /pki/certs && cp /seed/* /pki/certs/ && chmod 600 /pki/certs/ca.key && echo seeded; fi"]
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: pki, mountPath: /pki}
+            - {name: pki-seed, mountPath: /seed, readOnly: true}
+      containers:
+        - name: control-center
+          image: ACR/control-center:TAG
+          envFrom:
+            - secretRef: {name: control-center}
+          env:
+            - name: PUBLIC_URL
+              valueFrom: {configMapKeyRef: {name: public-endpoints, key: public_url}}
+            - name: KEYCLOAK_PUBLIC_URL
+              valueFrom: {configMapKeyRef: {name: public-endpoints, key: keycloak_url}}
+            - name: INFRA_JSON
+              valueFrom: {configMapKeyRef: {name: public-endpoints, key: infra_json}}
+            - {name: SENSOR_IMAGE, value: "ACR/sensor:TAG"}
+            - {name: WAZUH_INDEXER_URL, value: "https://10.10.1.4:9200"}
+          ports: [{containerPort: 8000, name: http}]
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 384Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: pki, mountPath: /pki}
+            - {name: attack-certs, mountPath: /attack-certs, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: pki
+          persistentVolumeClaim: {claimName: pki-state}
+        - name: pki-seed
+          secret: {secretName: pki-seed}
+        - name: attack-certs
+          secret: {secretName: attack-certs}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: control-center
+  namespace: iot-apps
+spec:
+  selector: {app: control-center}
+  ports: [{name: http, port: 8000, targetPort: 8000}]

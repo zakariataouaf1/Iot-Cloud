@@ -1,0 +1,36 @@
+# Traefik: the single HTTPS entry point of the cluster (helm chart traefik/traefik).
+deployment:
+  replicas: 1
+service:
+  annotations:
+    # Free Azure DNS name: https://secureiot-upf.belgiumcentral.cloudapp.azure.com
+    service.beta.kubernetes.io/azure-dns-label-name: secureiot-upf
+  spec:
+    externalTrafficPolicy: Local   # keep the real client IP (useful for security logs)
+ports:
+  web:
+    redirections:
+      entryPoint:
+        to: websecure
+        scheme: https
+        permanent: true
+  # MQTT over TLS for devices, passed through untouched to Mosquitto
+  mqtts:
+    port: 8883
+    expose:
+      default: true
+    exposedPort: 8883
+    protocol: TCP
+ingressClass:
+  enabled: true
+  isDefaultClass: true
+providers:
+  kubernetesIngress:
+    publishedService:
+      enabled: true
+logs:
+  access:
+    enabled: true
+resources:
+  requests: {cpu: 50m, memory: 64Mi}
+  limits: {memory: 256Mi}

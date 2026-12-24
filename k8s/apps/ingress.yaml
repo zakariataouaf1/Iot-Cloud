@@ -1,0 +1,35 @@
+# One HTTPS hostname, three applications, certificate from Let's Encrypt.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: control-center
+  namespace: iot-apps
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+spec:
+  ingressClassName: traefik
+  tls: [{hosts: [__HOST__], secretName: secureiot-tls}]
+  rules:
+    - host: __HOST__
+      http:
+        paths:
+          - {path: /grafana, pathType: Prefix, backend: {service: {name: grafana, port: {number: 3000}}}}
+          - {path: /, pathType: Prefix, backend: {service: {name: control-center, port: {number: 8000}}}}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: keycloak
+  namespace: iot-identity
+  annotations:
+    # HTTPS only; Traefik serves the Let's Encrypt certificate issued for this host
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: __HOST__
+      http:
+        paths:
+          - {path: /auth, pathType: Prefix, backend: {service: {name: keycloak, port: {number: 8080}}}}
